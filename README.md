@@ -12,10 +12,12 @@
 ### npx skills (권장)
 
 ```bash
-npx skills add seolcu/no-ai-tells
+npx skills add seolcu/no-ai-tells -g
 ```
 
-설치된 에이전트를 찾아 각자 스킬 폴더에 넣어 준다([vercel-labs/skills](https://github.com/vercel-labs/skills)). Node.js가 필요하다.
+설치된 에이전트를 골라 각자 스킬 폴더에 넣어 준다([vercel-labs/skills](https://github.com/vercel-labs/skills), Node.js 22.20 이상). `-g`는 모든 프로젝트에서 쓰는 사용자 설치이고, 빼면 지금 프로젝트에만 설치된다. Claude Code만 쓰면 `-a claude-code`를 붙인다.
+
+업데이트는 `npx skills update -g`, 삭제는 `npx skills remove -g no-ai-tells`.
 
 ### 직접 넣기
 
