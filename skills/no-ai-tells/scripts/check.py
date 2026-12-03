@@ -16,11 +16,12 @@ P = [
     ("negative contrast (en)", r"(?i)\bnot (only|just|merely|simply)\b|\bnot \w+(?: \w+)?, but\b|\bit'?s not\b.{0,40}\bit'?s\b|\brather than\b"),
     ("translationese (ko)", r"(을|를)\s*통해|에\s*있어서?|되어지|보여지|여겨지|하는 것이 중요|결론적으로|주목할 만|라고 할 수 있|것으로 보인다"),
     ("stock phrase (ko)", r"패러다임|새로운 지평|이정표|혁신적|획기적|다양한|효과적으로|핵심적인|자리매김|시사하는 바"),
-    ("stock phrase (en)", r"(?i)\b(delve|tapestry|testament|pivotal|crucial|robust|seamless(ly)?|leverag\w*|empower\w*|foster\w*|showcas\w*|underscor\w*|intricate|meticulous\w*|vibrant|landscape|realm|multifaceted|unlock\w*|elevat\w*|game[- ]chang\w*|cutting[- ]edge|the only)\b"),
+    ("stock phrase (en)", r"(?i)\b(delve|tapestry|testament|pivotal|crucial|robust|seamless(ly)?|leverag\w*|empower\w*|foster\w*|enhanc\w*|showcas\w*|underscor\w*|intricate|meticulous\w*|vibrant|landscape|realm|multifaceted|unlock\w*|elevat\w*|game[- ]chang\w*|cutting[- ]edge|the only)\b"),
     ("connector (en)", r"(?m)^\s*(Additionally|Moreover|Furthermore|In conclusion|Overall|Ultimately),"),
     ("-ing tail", r"(?i),\s+(highlighting|underscoring|reflecting|emphasizing|showcasing|fostering|ensuring|enabling|making it)\b"),
     ("talking to the reader", r"(?i)hope (this|it) helps|let me know|도움이 되(셨|었)?길|궁금한 점"),
-    ("hedge", r"(?i)it'?s (important|worth) (to note|noting)|일반적으로|어느 정도"),
+    ("hedge", r"(?i)it'?s (important|worth) (to note|noting)|based on (the )?available information|일반적으로|어느 정도"),
+    ("vague attribution", r"(?i)\b(experts|studies|research(ers)?) (say|says|argue|agree|suggest|show|shows|believe)\b|전문가들은|연구에 따르면"),
 ]
 
 def visible(text, name):

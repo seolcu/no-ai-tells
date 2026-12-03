@@ -30,8 +30,8 @@ Most fixes are the same: **replace it with a concrete fact (a name, number, date
 ## 2. Words and phrases
 
 - **Inflated significance**: "pivotal moment", "testament to", "plays a vital role", "reshaping the landscape", and in Korean "중요한 이정표", "새로운 지평", "패러다임 전환". Say what changed and by how much, with numbers, or delete it.
-- **Words AI overuses in English**: delve, tapestry, testament, pivotal, crucial, robust, seamless, leverage, empower, foster, enhance, showcase, underscore, highlight, intricate, meticulous, vibrant, landscape, realm, multifaceted, navigate, unlock, elevate, "the only", "Additionally,", "Moreover,", "Furthermore,", "In conclusion,".
-- **Korean translationese and stock phrases**: "~를 통해" (use "~로"), "~에 있어서" (use "~에서" or "~할 때"), "~에 대해" (drop it when it adds nothing), "~되어진다/보여진다" (double passive; use "~된다/보인다"), "~하는 것이 중요하다", "결론적으로", "주목할 만하다", "다양한", "효과적으로", "혁신적인", "핵심적인", "~라고 할 수 있다", "~것으로 보인다" (hedging without evidence).
+- **Words AI overuses in English**: delve, tapestry, testament, pivotal, crucial, robust, seamless, leverage, empower, foster, enhance, showcase, underscore, highlight, intricate, meticulous, vibrant, landscape, realm, multifaceted, navigate, unlock, elevate, game-changing, cutting-edge, "the only", "Additionally,", "Moreover,", "Furthermore,", "In conclusion,", "Overall,", "Ultimately,".
+- **Korean translationese and stock phrases**: "~를 통해" (use "~로"), "~에 있어서" (use "~에서" or "~할 때"), "~에 대해" (drop it when it adds nothing), "~되어진다/보여진다" (double passive; use "~된다/보인다"), "~하는 것이 중요하다", "결론적으로", "주목할 만하다", "다양한", "효과적으로", "혁신적인", "획기적인", "핵심적인", "시사하는 바", "~라고 할 수 있다", "~것으로 보인다" (hedging without evidence).
 - **Hedges and disclaimers**: "it's important to note", "based on available information", and in Korean "일반적으로", "어느 정도". If you are sure, state it; if you don't know, say so.
 - **Vague attribution**: "Experts argue", "Studies show", and in Korean "전문가들은", "연구에 따르면". Name the actual source or delete it.
 - **Calling one thing by many names**: don't switch between "Hostveil", "the tool", "the solution" and "the platform". Keep using one name.
