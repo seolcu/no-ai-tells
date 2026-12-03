@@ -18,13 +18,15 @@ Most fixes are the same: **replace it with a concrete fact (a name, number, date
 
 ## 1. Sentence structure
 
-- **Negative contrast (the most common)**: "not X but Y", "It's not just X, it's Y", "not only... but also", "Y rather than X", and in Korean "A가 아니라 B", "단순히 A가 아니라 B", "A라기보다 B", "A일 뿐 아니라 B도". Write only what you mean (Y).
+- **Negative contrast (the most common)**: "not X but Y", "It's not just X, it's Y", "not only... but also", "Y rather than X", and in Korean "A가 아니라 B", "단순히 A가 아니라 B", "A라기보다 B", "A일 뿐 아니라 B도", and the "X and Y are different" form ("A를 아는 것과 B를 아는 것은 다르다"). Write only what you mean (Y): "A는 B까지 알아야 쓸 수 있다".
 - **Repeated negation, then the punchline**: "It's not talent. It's not luck. It's consistency." Write only the conclusion.
 - **Mechanical groups of three**: three adjectives, nouns or verbs lined up for rhythm ("fast, safe and easy", "explains, fixes and protects"). A list of facts that really has three items is fine. If it's there for rhythm, cut it to two or make one item concrete. Be suspicious when every bullet list has three items.
 - **"-ing" tails**: "..., highlighting its importance", "..., reflecting broader trends", "underscoring", "fostering", "showcasing". Delete them.
 - **Asking and answering yourself**: "So why does this happen? Because..." Give the answer directly.
 - **One sentence per line**: a line break after every sentence for dramatic rhythm. Join them into paragraphs.
 - **Uniform sentence length**: every sentence 15 to 20 words, every bullet the same length and shape. Vary them.
+- **Chained clauses**: three or more clauses strung together with commas ("~하고, ~하고, ~했고, ~했습니다"). Split it where the subject or the time changes.
+- **Announcing a counted set**: "이 경험으로 두 가지 원칙을 갖게 되었습니다", "세 가지 교훈", "three key takeaways". The count and a label like "원칙" make it sound staged. State the lessons themselves.
 - **Avoiding "is" and "has"**: "serves as", "stands as", "boasts", "features" where "is" or "has" would do. In Korean, "~의 역할을 한다" or "~로 자리매김했다" where "~다" would do.
 
 ## 2. Words and phrases
@@ -32,13 +34,15 @@ Most fixes are the same: **replace it with a concrete fact (a name, number, date
 - **Inflated significance**: "pivotal moment", "testament to", "plays a vital role", "reshaping the landscape", and in Korean "중요한 이정표", "새로운 지평", "패러다임 전환". Say what changed and by how much, with numbers, or delete it.
 - **Words AI overuses in English**: delve, tapestry, testament, pivotal, crucial, robust, seamless, leverage, empower, foster, enhance, showcase, underscore, highlight, intricate, meticulous, vibrant, landscape, realm, multifaceted, navigate, unlock, elevate, game-changing, cutting-edge, "the only", "Additionally,", "Moreover,", "Furthermore,", "In conclusion,", "Overall,", "Ultimately,".
 - **Korean translationese and stock phrases**: "~를 통해" (use "~로"), "~에 있어서" (use "~에서" or "~할 때"), "~에 대해" (drop it when it adds nothing), "~되어진다/보여진다" (double passive; use "~된다/보인다"), "~하는 것이 중요하다", "결론적으로", "주목할 만하다", "다양한", "효과적으로", "혁신적인", "획기적인", "핵심적인", "시사하는 바", "~라고 할 수 있다", "~것으로 보인다" (hedging without evidence).
+- **Spoken register in formal Korean**: in a submission, report or cover letter, sentence-opening "그런데", "근데", "그래서" and casual phrasing ("~를 잘 아는", "되게") read as spoken. Use "다만", "이에", "따라서", or join the sentences. Keep one ending style too: don't mix "~하였고" with "~했고".
 - **Hedges and disclaimers**: "it's important to note", "based on available information", and in Korean "일반적으로", "어느 정도". If you are sure, state it; if you don't know, say so.
 - **Vague attribution**: "Experts argue", "Studies show", and in Korean "전문가들은", "연구에 따르면". Name the actual source or delete it.
-- **Calling one thing by many names**: don't switch between "Hostveil", "the tool", "the solution" and "the platform". Keep using one name.
+- **Calling one thing by many names**: don't switch between "Hostveil", "the tool", "the solution" and "the platform". Keep using one name. The same goes for one term in two scripts ("Blue Team" in one paragraph, "블루팀" in the next) or two near-synonyms for one thing ("LLM" and "AI").
+- **The same word in neighboring sentences**: "하나의 흐름으로 ... 하나의 문서로 ... 하나의 기준으로". Drop it where it adds nothing ("한 흐름으로", "문서로").
 - **Metaphors**: "data is the new oil", "a security shield", "a digital compass". Don't use one unless the source material does, and if you do, explain it right away.
 - **Translating terms people use as they are**: keep original names (terms from papers, product feature names, words the industry uses in English). Translate only where a translation is already in wide use.
 - **Talking to the reader**: "I hope this helps", "Let me know", and in Korean "도움이 되셨길 바랍니다", "궁금한 점이 있으면". Delete them.
-- **Closing summary**: restating the text at the end with "In summary" or "What matters in the end is". Delete it.
+- **Closing summary**: restating the text at the end with "In summary" or "What matters in the end is", or in Korean a last sentence that repeats the opening goal ("...를 바탕으로 ... 전문가로 성장하겠습니다"). Delete it and end on the last concrete point.
 
 ## 3. Punctuation and symbols
 
@@ -67,11 +71,14 @@ Most fixes are the same: **replace it with a concrete fact (a name, number, date
 
 - **Turning specifics into generalities**: "many users", "across various fields" instead of the actual numbers and names. Don't delete a specific fact that's in the original.
 - **Filling in**: numbers without a source, made-up examples, placeholders like "[Name]". Don't write what you don't have.
+- **Stacking counts**: "3일간 30팀 90명 중", "12개 항목", "15단계 시나리오", "40쪽 분량의 보고서" piled up to sound concrete. A number stays only when it changes how the reader judges the claim (a result, a scale that matters). Otherwise keep the fact and drop the count.
+- **Claims the source doesn't back**: polishing tends to sharpen claims. When the text describes a real event (a report, a case, a project), check each factual claim against the source document, and soften or delete what it doesn't support.
 
 ## Keep in mind
 
 - A word on these lists stays if it's right in context (for example a feature set that really has three items, arrows in code or formulas, quotations).
 - Terms and formatting rules set by the user or the document come first.
+- "Replace it with a number" doesn't mean "add numbers". One number that matters beats several that don't.
 - If a fix comes out longer than the original, look at it again. It should usually get shorter.
 
 ## References

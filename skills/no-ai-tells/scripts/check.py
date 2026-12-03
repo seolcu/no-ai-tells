@@ -9,11 +9,14 @@ import html, re, sys
 P = [
     ("dash", r"[—–]|(?<=\s)--(?=\s)"),
     ("arrow", r"[→⇒⟶➔➜←↔]"),
-    ("decorative symbol", r"[✓✔✅★☆≈•▶►◆]"),
+    ("decorative symbol", r"[·✓✔✅★☆≈•▶►◆]"),
     ("emoji", r"[\U0001F300-\U0001FAFF☀-➿]"),
     ("curly quote", r"[“”‘’]"),
     ("negative contrast (ko)", r"(이|가)\s*아니라|단순히\s*\S+\s*(이|가)?\s*아니|라기보다|뿐만?\s*아니라"),
     ("negative contrast (en)", r"(?i)\bnot (only|just|merely|simply)\b|\bnot \w+(?: \w+)?, but\b|\bit'?s not\b.{0,40}\bit'?s\b|\brather than\b"),
+    ("X and Y are different (ko)", r"것과\s.{0,60}?것(은|이)\s*다르"),
+    ("counted set", r"(?i)(한|두|세|네|다섯)\s*가지\s*(원칙|교훈|이유|포인트|깨달음)|\b(two|three|four|five) (key )?(takeaways|lessons|principles)\b"),
+    ("spoken register (ko)", r"(?:^|(?<=[.!?]\s))(그런데|근데|그래서|암튼|아무튼)(?=[\s,])"),
     ("translationese (ko)", r"(을|를)\s*통해|에\s*있어서?|되어지|보여지|여겨지|하는 것이 중요|결론적으로|주목할 만|라고 할 수 있|것으로 보인다"),
     ("stock phrase (ko)", r"패러다임|새로운 지평|이정표|혁신적|획기적|다양한|효과적으로|핵심적인|자리매김|시사하는 바"),
     ("stock phrase (en)", r"(?i)\b(delve|tapestry|testament|pivotal|crucial|robust|seamless(ly)?|leverag\w*|empower\w*|foster\w*|enhanc\w*|showcas\w*|underscor\w*|intricate|meticulous\w*|vibrant|landscape|realm|multifaceted|unlock\w*|elevat\w*|game[- ]chang\w*|cutting[- ]edge|the only)\b"),
@@ -23,6 +26,20 @@ P = [
     ("hedge", r"(?i)it'?s (important|worth) (to note|noting)|based on (the )?available information|일반적으로|어느 정도"),
     ("vague attribution", r"(?i)\b(experts|studies|research(ers)?) (say|says|argue|agree|suggest|show|shows|believe)\b|전문가들은|연구에 따르면"),
 ]
+
+# One term spelled two ways in one file. Reported once per file, not per line.
+SAME_TERM = [
+    ("Blue Team", "블루팀"), ("Red Team", "레드팀"), ("Purple Team", "퍼플팀"),
+    ("웹셸", "웹쉘"), ("메시지", "메세지"), ("디렉터리", "디렉토리"),
+]
+
+def mixed_terms(text, path):
+    found = 0
+    for a, b in SAME_TERM:
+        if re.search(re.escape(a), text, re.I) and re.search(re.escape(b), text, re.I):
+            found += 1
+            print(f"{path}: [one term, two spellings] {a!r} and {b!r} both appear; pick one")
+    return found
 
 def visible(text, name):
     if name.lower().endswith((".html", ".htm")):
@@ -43,8 +60,9 @@ def main(paths):
                     total += 1
                     s = line.strip()
                     print(f"{path}:{no}: [{name}] {m.group(0)!r}  {s[:120]}")
+        total += mixed_terms(text, path)
     print(f"\n{total} matches" if total else "No matches")
-    print("Read for what a script can't catch: groups of three, sentence headings, metaphors, oversized numbers, small grey text, one thing called by many names.")
+    print("Read for what a script can't catch: groups of three, sentence headings, metaphors, oversized numbers, stacked counts, small grey text, one thing called by many names, the same word in neighboring sentences, claims the source doesn't back.")
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
