@@ -24,6 +24,7 @@ Most fixes are the same: **replace it with a concrete fact (a name, number, date
 - **"-ing" tails**: "..., highlighting its importance", "..., reflecting broader trends", "underscoring", "fostering", "showcasing". Delete them.
 - **Asking and answering yourself**: "So why does this happen? Because..." Give the answer directly.
 - **One sentence per line**: a line break after every sentence for dramatic rhythm. Join them into paragraphs.
+- **Missing transitions (choppy sentences)**: consecutive sentences stacked with no connectors, so each one cuts off before the next. Link them with plain connectors ("so", "but", "though", "because", and in Korean connective endings like "~해서", "~는데", or "다만", "이에", "하지만" in formal writing and "그래서", "그런데" in casual writing). Skip stiff ones like "Moreover" or "결론적으로".
 - **Uniform sentence length**: every sentence 15 to 20 words, every bullet the same length and shape. Vary them.
 - **Chained clauses**: three or more clauses strung together with commas ("~하고, ~하고, ~했고, ~했습니다"). Split it where the subject or the time changes.
 - **Announcing a counted set**: "이 경험으로 두 가지 원칙을 갖게 되었습니다", "세 가지 교훈", "three key takeaways". The count and a label like "원칙" make it sound staged. State the lessons themselves.
