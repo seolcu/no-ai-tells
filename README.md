@@ -8,7 +8,7 @@
 ## 설치
 
 ```bash
-git clone <이 레포 주소> ~/no-ai-tells
+git clone https://github.com/seolcu/no-ai-tells ~/no-ai-tells
 mkdir -p ~/.claude/skills
 ln -s ~/no-ai-tells/no-ai-tells ~/.claude/skills/no-ai-tells
 ```
