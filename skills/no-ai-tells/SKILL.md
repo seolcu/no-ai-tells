@@ -1,80 +1,80 @@
 ---
 name: no-ai-tells
-description: 글, 슬라이드, 포스터, 문서에서 AI가 쓴 티가 나는 패턴을 찾아 고친다. 한국어와 영어 모두. "AI 티 없애줘", "AI 패턴 빼줘", "사람이 쓴 것처럼", "remove AI tells", "make this not sound like AI", "de-slop"이라고 하거나, 남에게 보낼 글·제출물·발표 자료를 쓰거나 다듬을 때 쓴다. 새로 쓰는 글에도 처음부터 이 규칙을 지킨다.
+description: Finds and fixes the patterns that make writing, slides, posters and documents read as AI-written, in Korean and English. Use when asked to "remove AI tells", "make this not sound like AI", "de-slop", "AI 티 없애줘", "AI 패턴 빼줘" or "사람이 쓴 것처럼", and when writing or polishing anything that goes to other people (messages, submissions, presentation material). Apply the same rules to new writing from the start.
 ---
 
-# AI 티 없애기
+# No AI tells
 
-글을 쓰거나 고칠 때 아래 패턴을 피한다. 하나만 있다고 AI 글은 아니지만, 여러 개가 겹치면 바로 티가 난다.
-고치는 방법은 대부분 같다: **구체적인 사실(이름, 숫자, 날짜, 출처)로 바꾸거나, 그냥 지운다.**
+Avoid the patterns below when writing or editing. One of them alone doesn't make a text AI-written, but several together give it away at once.
+Most fixes are the same: **replace it with a concrete fact (a name, number, date or source), or delete it.**
 
-## 작업 순서
+## Steps
 
-1. 대상(글, HTML, md, 슬라이드 원본)을 끝까지 읽는다.
-2. 아래 목록으로 고칠 곳을 찾는다. 기계적으로 잡히는 것은 `scripts/check.py <파일>`로 먼저 훑는다.
-3. 고친다. 뜻과 사실은 바꾸지 않는다. 없는 사실을 지어내 채우지 않는다(구체적인 예가 없으면 문장을 줄인다).
-4. 다시 `scripts/check.py`를 돌리고, 남은 것이 의도한 것인지 확인한다.
-5. 무엇을 왜 고쳤는지 짧게 알린다.
+1. Read the whole target (text, HTML, Markdown, slide source).
+2. Find what to fix with the lists below. Run `scripts/check.py <file>` first for what a script can catch.
+3. Fix it. Keep the meaning and the facts. Don't invent facts to fill a gap (if there is no concrete example, shorten the sentence).
+4. Run `scripts/check.py` again and confirm that whatever remains is intended.
+5. Say briefly what you changed and why.
 
-## 1. 문장 구조
+## 1. Sentence structure
 
-- **부정 대비 (가장 흔함)**: "A가 아니라 B", "단순히 A가 아니라 B", "A라기보다 B", "A일 뿐 아니라 B도", "not X but Y", "It's not just X, it's Y", "not only... but also", "Y rather than X". 하고 싶은 말(B)만 쓴다.
-- **부정 반복 후 한 방**: "재능이 아니다. 운도 아니다. 꾸준함이다." 결론만 쓴다.
-- **기계적인 세 개 나열**: 형용사 셋, 명사 셋, 동사 셋으로 리듬을 맞춘 문장("빠르고, 안전하고, 쉽다", "explains, fixes and protects"). 실제로 세 개인 사실 목록은 괜찮다. 리듬용이면 둘로 줄이거나 하나를 구체적으로 쓴다. 글머리 목록도 매번 세 줄이면 의심한다.
-- **"-ing" 꼬리**: "..., highlighting its importance", "..., reflecting broader trends", "underscoring", "fostering", "showcasing". 지운다.
-- **스스로 묻고 답하기**: "그렇다면 왜일까? 바로 ~다." 바로 답을 쓴다.
-- **한 줄씩 떼어 쓰기**: 문장마다 줄을 바꿔 극적인 리듬을 만드는 것. 문단으로 묶는다.
-- **문장 길이가 다 비슷함**: 모든 문장이 15~20단어, 모든 글머리가 같은 길이와 구조. 섞는다.
-- **is/are 피하기**: "serves as", "stands as", "boasts", "features" 대신 "is", "has". 한국어 "~의 역할을 한다", "~로 자리매김했다" 대신 "~다".
+- **Negative contrast (the most common)**: "not X but Y", "It's not just X, it's Y", "not only... but also", "Y rather than X", and in Korean "A가 아니라 B", "단순히 A가 아니라 B", "A라기보다 B", "A일 뿐 아니라 B도". Write only what you mean (Y).
+- **Repeated negation, then the punchline**: "It's not talent. It's not luck. It's consistency." Write only the conclusion.
+- **Mechanical groups of three**: three adjectives, nouns or verbs lined up for rhythm ("fast, safe and easy", "explains, fixes and protects"). A list of facts that really has three items is fine. If it's there for rhythm, cut it to two or make one item concrete. Be suspicious when every bullet list has three items.
+- **"-ing" tails**: "..., highlighting its importance", "..., reflecting broader trends", "underscoring", "fostering", "showcasing". Delete them.
+- **Asking and answering yourself**: "So why does this happen? Because..." Give the answer directly.
+- **One sentence per line**: a line break after every sentence for dramatic rhythm. Join them into paragraphs.
+- **Uniform sentence length**: every sentence 15 to 20 words, every bullet the same length and shape. Vary them.
+- **Avoiding "is" and "has"**: "serves as", "stands as", "boasts", "features" where "is" or "has" would do. In Korean, "~의 역할을 한다" or "~로 자리매김했다" where "~다" would do.
 
-## 2. 단어와 표현
+## 2. Words and phrases
 
-- **과장·의미 부여**: "중요한 이정표", "새로운 지평", "패러다임 전환", "pivotal moment", "testament to", "plays a vital role", "reshaping the landscape". 무엇이 얼마나 바뀌었는지 숫자로 쓰거나 지운다.
-- **AI 단골 영어 단어**: delve, tapestry, testament, pivotal, crucial, robust, seamless, leverage, empower, foster, enhance, showcase, underscore, highlight, intricate, meticulous, vibrant, landscape, realm, multifaceted, navigate, unlock, elevate, "the only", "Additionally,", "Moreover,", "Furthermore,", "In conclusion,".
-- **한국어 번역투·상투어**: "~를 통해"("~로"로 바꿈), "~에 있어서"("~에서", "~할 때"로 바꿈), "~에 대해"(필요 없으면 뺌), "~되어진다/보여진다"(이중 피동, "~된다/보인다"로 바꿈), "~하는 것이 중요하다", "결론적으로", "주목할 만하다", "다양한", "효과적으로", "혁신적인", "핵심적인", "~라고 할 수 있다", "~것으로 보인다"(근거 없는 얼버무림).
-- **얼버무림·면책**: "일반적으로", "어느 정도", "it's important to note", "based on available information". 확실하면 단정하고, 모르면 모른다고 쓴다.
-- **막연한 출처**: "전문가들은", "연구에 따르면", "Experts argue". 실제 출처 이름을 쓰거나 지운다.
-- **같은 것을 계속 다른 말로 부르기**: Hostveil을 "이 도구", "해당 솔루션", "이 플랫폼"으로 바꿔 가며 부르지 않는다. 한 이름을 계속 쓴다.
-- **비유·은유**: "데이터는 새로운 석유", "보안의 방패", "디지털 나침반". 원래 자료에 있는 비유가 아니면 쓰지 않는다. 쓰면 바로 뜻을 푼다.
-- **전문 용어를 굳이 번역**: 원래 이름(논문 용어, 제품 기능 이름, 업계에서 영어로 쓰는 말)은 그대로 쓴다. 이미 널리 쓰는 번역어만 한국어로.
-- **듣는 사람에게 하는 말**: "도움이 되셨길 바랍니다", "궁금한 점이 있으면", "I hope this helps", "Let me know". 지운다.
-- **마무리 요약**: 끝에 "요약하면", "결국 중요한 것은"으로 앞 내용을 다시 말하기. 지운다.
+- **Inflated significance**: "pivotal moment", "testament to", "plays a vital role", "reshaping the landscape", and in Korean "중요한 이정표", "새로운 지평", "패러다임 전환". Say what changed and by how much, with numbers, or delete it.
+- **Words AI overuses in English**: delve, tapestry, testament, pivotal, crucial, robust, seamless, leverage, empower, foster, enhance, showcase, underscore, highlight, intricate, meticulous, vibrant, landscape, realm, multifaceted, navigate, unlock, elevate, "the only", "Additionally,", "Moreover,", "Furthermore,", "In conclusion,".
+- **Korean translationese and stock phrases**: "~를 통해" (use "~로"), "~에 있어서" (use "~에서" or "~할 때"), "~에 대해" (drop it when it adds nothing), "~되어진다/보여진다" (double passive; use "~된다/보인다"), "~하는 것이 중요하다", "결론적으로", "주목할 만하다", "다양한", "효과적으로", "혁신적인", "핵심적인", "~라고 할 수 있다", "~것으로 보인다" (hedging without evidence).
+- **Hedges and disclaimers**: "it's important to note", "based on available information", and in Korean "일반적으로", "어느 정도". If you are sure, state it; if you don't know, say so.
+- **Vague attribution**: "Experts argue", "Studies show", and in Korean "전문가들은", "연구에 따르면". Name the actual source or delete it.
+- **Calling one thing by many names**: don't switch between "Hostveil", "the tool", "the solution" and "the platform". Keep using one name.
+- **Metaphors**: "data is the new oil", "a security shield", "a digital compass". Don't use one unless the source material does, and if you do, explain it right away.
+- **Translating terms people use as they are**: keep original names (terms from papers, product feature names, words the industry uses in English). Translate only where a translation is already in wide use.
+- **Talking to the reader**: "I hope this helps", "Let me know", and in Korean "도움이 되셨길 바랍니다", "궁금한 점이 있으면". Delete them.
+- **Closing summary**: restating the text at the end with "In summary" or "What matters in the end is". Delete it.
 
-## 3. 문장부호와 특수문자
+## 3. Punctuation and symbols
 
-- **줄표(—, –)**: 쉼표, 마침표, 괄호, 콜론으로 바꾼다. 줄표로 이은 두 문장은 보통 두 문장으로 나누면 된다.
-- **화살표(→, ⇒)**: 글 속에서 "그래서", "~하면" 같은 말로 바꾼다. 도식에서 실제 흐름을 그릴 때만 쓴다(문자 대신 선으로 그리는 것이 낫다).
-- **불필요한 특수문자**: ·, ≈, ✓, ✔, ★, •를 장식으로 쓰기, 이모지(특히 제목·글머리 앞). 지운다.
-- **굵게 남용**: 문장마다 굵은 글씨, 글머리마다 "**제목**: 설명" 형식. 정말 놓치면 안 되는 한두 곳만.
-- **둥근 따옴표(“ ” ’)**: 평소 곧은 따옴표를 쓰는 곳이면 맞춘다.
+- **Dashes (—, –)**: use a comma, period, parentheses or colon instead. Two sentences joined by a dash can usually be split into two sentences.
+- **Arrows (→, ⇒)**: in running text, use words such as "so" or "if". Use them only when a diagram shows an actual flow (drawing lines beats arrow characters).
+- **Unneeded symbols**: ·, ≈, ✓, ✔, ★, • used as decoration, and emoji (especially before headings and bullets). Delete them.
+- **Too much bold**: bold in every sentence, every bullet in "**Title**: description" form. Keep it for the one or two places nobody may miss.
+- **Curly quotes (“ ” ’)**: match them to the straight quotes used elsewhere.
 
-## 4. 제목과 구성
+## 4. Headings and structure
 
-- **제목을 문장으로**: "보안은 더 이상 선택이 아니다", "Why Security Matters More Than Ever". 짧은 명사로 쓴다("문제", "해결 방법", "Problem", "Market").
-- **영어 제목 Title Case**: "Core Technical Concept" 대신 "Core technical concept"(문서 규칙이 따로 없으면).
-- **틀에 박힌 구성**: 서론 요약, "~의 중요성", "도전과 기회", "미래 전망" 절. 내용이 없으면 만들지 않는다.
+- **Headings as sentences**: "Why Security Matters More Than Ever", "보안은 더 이상 선택이 아니다". Use short nouns ("Problem", "Market", "문제", "해결 방법").
+- **Title Case in English headings**: "Core technical concept", not "Core Technical Concept" (unless the document has its own rule).
+- **Template structure**: an opening summary, "The importance of ...", "Challenges and opportunities", "Future outlook" sections. Don't make a section that has nothing in it.
 
-## 5. 디자인(슬라이드, 포스터, 웹 페이지)
+## 5. Design (slides, posters, web pages)
 
-- **숫자를 크게 키워 강조**: 60~80pt 숫자 카드, "3x faster" 대형 수치. 수치는 본문 크기 문장이나 표, 그래프 안에 넣는다.
-- **회색 작은 글씨 남용**: 설명, 캡션, 부제를 전부 연한 회색 작은 글씨로. 읽어야 하는 글은 본문 색과 크기로.
-- **색 상자·카드 범벅**: 모든 내용을 둥근 모서리 카드, 그림자, 색 배경 상자에 넣기, 글 상자마다 옆에 색 막대. 얇은 선과 여백으로 나눈다.
-- **흔한 장식**: 보라·파랑 그라데이션 배경, 크림색 배경에 기울인 세리프 장식, 모든 제목 앞 아이콘이나 이모지, 의미 없는 일러스트.
-- **모든 글머리가 같은 길이와 구조**: 실제 내용 길이대로 둔다.
-- 기본은 흰 바탕, 검정 글자, 강조색 하나, 정렬과 여백으로 정리하는 미니멀 디자인. 사용자가 다른 스타일을 정했으면 그것을 따른다.
+- **Oversized numbers for emphasis**: 60 to 80 pt number cards, a giant "3x faster". Put figures in body-size sentences, tables or charts.
+- **Small grey text everywhere**: every description, caption and subtitle in light grey small type. Text people need to read gets the body color and size.
+- **Boxes and cards everywhere**: every piece of content in a rounded card with a shadow or a colored background, a colored bar beside each text box. Separate content with thin lines and whitespace.
+- **Common decoration**: purple-blue gradient backgrounds, italic serif ornaments on a cream background, an icon or emoji before every heading, illustrations that mean nothing.
+- **Every bullet the same length and shape**: let each be as long as its content.
+- The default is a minimal design: white background, black text, one accent color, organized with alignment and whitespace. If the user chose another style, follow it.
 
-## 6. 내용
+## 6. Content
 
-- **구체적인 사실을 일반론으로 바꾸기**: "많은 사용자가", "다양한 분야에서" 대신 실제 숫자와 이름. 원문에 있는 구체적인 사실을 지우지 않는다.
-- **채워 넣기**: 출처 없는 숫자, 만들어 낸 예, "[이름]" 같은 빈칸. 없는 것은 쓰지 않는다.
+- **Turning specifics into generalities**: "many users", "across various fields" instead of the actual numbers and names. Don't delete a specific fact that's in the original.
+- **Filling in**: numbers without a source, made-up examples, placeholders like "[Name]". Don't write what you don't have.
 
-## 지킬 것
+## Keep in mind
 
-- 목록에 있는 말이라도 문맥상 맞으면 둔다(예: 실제로 세 가지인 기능, 코드나 수식 안의 화살표, 인용문).
-- 사용자나 문서가 정한 용어·형식 규칙이 있으면 그것이 우선이다.
-- 고친 뒤 원래보다 길어지면 다시 본다. 대개 짧아져야 맞다.
+- A word on these lists stays if it's right in context (for example a feature set that really has three items, arrows in code or formulas, quotations).
+- Terms and formatting rules set by the user or the document come first.
+- If a fix comes out longer than the original, look at it again. It should usually get shorter.
 
-## 참고
+## References
 
 - Wikipedia: Signs of AI writing (WikiProject AI Cleanup), https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing
-- 한국어 번역투 사례: 이중 피동, "~를 통해", "~에 있어서", 한 줄씩 떼어 쓰기, 같은 대상을 여러 말로 바꿔 부르기(elegant variation)
+- Korean translationese examples: double passive, "~를 통해", "~에 있어서", one sentence per line, calling one thing by many names (elegant variation)
