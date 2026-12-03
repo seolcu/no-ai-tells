@@ -15,9 +15,11 @@
 npx skills add seolcu/no-ai-tells -g
 ```
 
-설치된 에이전트를 골라 각자 스킬 폴더에 넣어 준다([vercel-labs/skills](https://github.com/vercel-labs/skills), Node.js 22.20 이상). `-g`는 모든 프로젝트에서 쓰는 사용자 설치이고, 빼면 지금 프로젝트에만 설치된다. Claude Code만 쓰면 `-a claude-code`를 붙인다.
+[vercel-labs/skills](https://github.com/vercel-labs/skills) CLI가 지금 설치된 에이전트를 찾아 보여 주고, 고른 곳에 넣어 준다(Node.js 22.20 이상). `-g`는 모든 프로젝트에서 쓰는 사용자 설치이고, 빼면 지금 프로젝트에만 설치된다.
 
-업데이트는 `npx skills update -g`, 삭제는 `npx skills remove -g no-ai-tells`.
+- 원본은 `~/.agents/skills/no-ai-tells/` 한 곳에 받고, 에이전트마다 링크를 건다(Claude Code는 `~/.claude/skills/no-ai-tells`).
+- 나중에 다른 에이전트(Codex CLI 등)를 설치하면 같은 명령을 한 번 더 실행해 그 에이전트도 고른다. 새로 설치한 에이전트에 자동으로 들어가지는 않는다.
+- 확인 `npx skills ls -g`, 업데이트 `npx skills update -g`, 삭제 `npx skills remove -g no-ai-tells`.
 
 ### 직접 넣기
 
