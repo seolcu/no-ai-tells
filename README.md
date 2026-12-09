@@ -37,3 +37,7 @@ The script finds only what a string match can catch, such as dashes and translat
 ## Sources
 
 The Wikipedia "Signs of AI writing" list (WikiProject AI Cleanup), examples of Korean AI writing, and corrections I've received myself.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
