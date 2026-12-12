@@ -29,6 +29,7 @@ Most fixes are the same: **replace it with a concrete fact (a name, number, date
 - **Chained clauses**: three or more clauses strung together with commas ("~하고, ~하고, ~했고, ~했습니다"). Split it where the subject or the time changes.
 - **Announcing a counted set**: "이 경험으로 두 가지 원칙을 갖게 되었습니다", "세 가지 교훈", "three key takeaways". The count and a label like "원칙" make it sound staged. State the lessons themselves.
 - **Avoiding "is" and "has"**: "serves as", "stands as", "boasts", "features" where "is" or "has" would do. In Korean, "~의 역할을 한다" or "~로 자리매김했다" where "~다" would do.
+- **Prose endings in Korean notes**: in notes, summaries, minutes and bullet lists, a run of sentences ending in "~한다", "~이다" or "~했다" reads as AI-written. Write them in 개조식: end with "~함", "~음", "~임", or a noun ("teacher 라벨 일부를 현장 담당자가 확인함", "추가 GPU 없음"). Keep "~다" in running prose such as a report body, an essay or a cover letter.
 
 ## 2. Words and phrases
 

@@ -41,6 +41,18 @@ def mixed_terms(text, path):
             print(f"{path}: [one term, two spellings] {a!r} and {b!r} both appear; pick one")
     return found
 
+# A Markdown list item ending in "~다" (notes and summaries read better in 개조식: ~함, ~음, ~임).
+LIST_DA = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+.*?(\S*다)\.?\s*$")
+
+def list_endings(text, path):
+    found = 0
+    for no, line in enumerate(text.splitlines(), 1):
+        m = LIST_DA.match(line)
+        if m:
+            found += 1
+            print(f"{path}:{no}: [prose ending in list (ko)] {m.group(1)!r}  {line.strip()[:120]}")
+    return found
+
 def visible(text, name):
     if name.lower().endswith((".html", ".htm")):
         text = re.sub(r"(?is)<(style|script)\b.*?</\1>", "", text)
@@ -61,6 +73,8 @@ def main(paths):
                     s = line.strip()
                     print(f"{path}:{no}: [{name}] {m.group(0)!r}  {s[:120]}")
         total += mixed_terms(text, path)
+        if not path.lower().endswith((".html", ".htm")):
+            total += list_endings(text, path)
     print(f"\n{total} matches" if total else "No matches")
     print("Read for what a script can't catch: groups of three, missing transitions, sentence headings, metaphors, oversized numbers, stacked counts, small grey text, one thing called by many names, the same word in neighboring sentences, claims the source doesn't back.")
 
