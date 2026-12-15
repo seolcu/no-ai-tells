@@ -55,6 +55,42 @@ def list_endings(text, path):
             print(f"{path}:{no}: [prose ending in list (ko)] {m.group(1)!r}  {line.strip()[:120]}")
     return found
 
+# Numbered labels ("원인 2", "Option B") that no line introduces. Reported once per label.
+LABEL = re.compile(r"(원인|문제|한계|방법|방안|대안|기준|가정|가설|요인|유형|조건|쟁점)\s?(\d{1,2})(?![\d.,]*\s?(?:개|가지|건|명|번|장|초|분|시간|일|년|배|%|월))"
+                   r"|\b(Problem|Issue|Cause|Option|Phase|Approach|Assumption|Hypothesis|Finding|Criterion)\s(\d{1,2}|[A-D])\b")
+LEAD = r"(?:^|\s{3,}|\t|\|)[\s#>*|+\-\d.()]*"   # start of a line, or of a column in text from a PDF or table
+NAME = r"(?:\s*(?:[:|\t]|\*\*|\s{2,})\s*\S|[\s.,()\-]+(?=\S*[^\W\d_]{2}))"   # the label, a separator, then a name
+
+def undefined_labels(text, path):
+    seen = {}
+    for no, line in enumerate(text.splitlines(), 1):
+        for m in LABEL.finditer(line):
+            key = " ".join(g for g in m.groups() if g)
+            first, ok = seen.get(key, ((no, line.strip()), False))
+            intro = re.search(LEAD + re.escape(m.group(0)) + NAME, line)
+            seen[key] = (first, ok or bool(intro))
+    found = 0
+    for key, ((no, line), ok) in seen.items():
+        if not ok:
+            found += 1
+            print(f"{path}:{no}: [label never introduced] {key!r}  {line[:120]}")
+    return found
+
+# Acronyms with no expansion or gloss in parentheses. A list to look through, not counted as matches.
+COMMON = set("""AI ML IT OS PC TV ID OK US UK EU UN CEO CPU GPU RAM SSD HDD USB API URL HTTP HTTPS HTML CSS JSON XML YAML CSV PDF PNG JPG SVG
+SQL SSH SSL TLS DNS IP TCP UDP VPN LAN CLI GUI UI UX SDK IDE FAQ QR README TODO MIT AND OR NOT AM PM KST UTC""".split())
+
+def acronyms(text, path):
+    count = {}
+    for m in re.finditer(r"(?<![A-Za-z0-9_/.-])[A-Z][A-Z0-9]{1,6}(?![A-Za-z0-9_/-])", text):
+        w = m.group(0)
+        if w not in COMMON and not re.fullmatch(r"[A-Z]\d+", w):
+            count[w] = count.get(w, 0) + 1
+    left = [w for w in count if not re.search(rf"\b{w}\s?\(|\(\s?{w}\b", text)]
+    if left:
+        print(f"{path}: [look through] acronyms with no explanation in parentheses: "
+              + ", ".join(f"{w} ({count[w]})" for w in sorted(left, key=lambda w: count[w])))
+
 def visible(text, name):
     if name.lower().endswith((".html", ".htm")):
         text = re.sub(r"(?is)<(style|script)\b.*?</\1>", "", text)
@@ -75,10 +111,12 @@ def main(paths):
                     s = line.strip()
                     print(f"{path}:{no}: [{name}] {m.group(0)!r}  {s[:120]}")
         total += mixed_terms(text, path)
+        total += undefined_labels(text, path)
+        acronyms(text, path)
         if not path.lower().endswith((".html", ".htm")):
             total += list_endings(text, path)
     print(f"\n{total} matches" if total else "No matches")
-    print("Read for what a script can't catch: topic-dump slides with no single message, groups of three, missing transitions, sentence headings, informal verbs in formal text, metaphors and figurative phrasing, literal or ad-hoc term translations, oversized numbers, stacked counts, small grey text, one thing called by many names, the same word in neighboring sentences, claims the source doesn't back.")
+    print("Read for what a script can't catch: insider references a first-time reader can't follow (undefined names and shorthand, use before introduction, hidden assumptions), topic-dump slides with no single message, groups of three, missing transitions, sentence headings, informal verbs in formal text, metaphors and figurative phrasing, literal or ad-hoc term translations, oversized numbers, stacked counts, small grey text, one thing called by many names, the same word in neighboring sentences, claims the source doesn't back.")
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:

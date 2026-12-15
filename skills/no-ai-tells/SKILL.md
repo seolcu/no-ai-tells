@@ -13,8 +13,9 @@ Most fixes are the same: **replace it with a concrete fact (a name, number, date
 1. Read the whole target (text, HTML, Markdown, slide source).
 2. Find what to fix with the lists below. Run `scripts/check.py <file>` first for what a script can catch.
 3. Fix it. Keep the meaning and the facts. Don't invent facts to fill a gap (if there is no concrete example, shorten the sentence).
-4. Run `scripts/check.py` again and confirm that whatever remains is intended.
-5. Say briefly what you changed and why.
+4. Read it once more from the top as a first-time reader (section 6). List every label, name, symbol and number, and check that each is explained where it first appears.
+5. Run `scripts/check.py` again and confirm that whatever remains is intended.
+6. Say briefly what you changed and why.
 
 ## 1. Sentence structure
 
@@ -70,7 +71,21 @@ Most fixes are the same: **replace it with a concrete fact (a name, number, date
 - **Every bullet the same length and shape**: let each be as long as its content.
 - The default is a minimal design: white background, black text, one accent color, organized with alignment and whitespace. If the user chose another style, follow it.
 
-## 6. Content
+## 6. Reader context (insider references)
+
+AI writes from everything it read and decided while working, and forgets that the reader saw none of it. The text is correct and still can't be followed. Read it as someone who has only this document, in order, and fix every place where they would ask "what is that?".
+
+- **Labels nobody defined**: "원인 1", "Option B", "Phase 2", "the second issue" used as if known, because the numbering came from a memo, a chat or an earlier draft. Introduce the whole set once with a name for each item, then repeat the name with the number ("문제 3 GPU 배분이 왜곡됨"). If the number does no work, use only the name.
+- **Invented shorthand**: phrases coined while working, such as "사람 기준", "the strict path" or "약한 카메라". Write out what it stands for ("사람이 단 라벨로 평가한 정확도", "golden model이 자주 틀리는 카메라").
+- **Names, acronyms and symbols without an introduction**: a system, dataset, metric or variable that appears once with no hint of what it is. Add a few words at first use ("맑은 주간 영상인 Cityscapes"), or drop the name if the point stands without it. Define a variable again when it returns several slides later.
+- **Use before introduction**: slide 10 relies on something slide 11 introduces. Reordering and editing cause this, so check again after moving things.
+- **Compressed to the point of code**: noun strings only the author can unpack ("정오 구간별 일치율 동일, 우연한 정답 제외"). Write it as a plain statement, even if it takes one more line.
+- **Hidden assumptions and bare numbers**: a figure with no unit, baseline, dataset or condition, or an estimate whose inputs the writer chose and didn't say so. State what it is compared with and which inputs are assumed.
+- **Leftovers from the work**: "as discussed", "수정된 버전", "기존 안과 달리", answers to feedback the reader never saw. Describe the current state only.
+
+Explain for the actual audience. Terms they use every day need no gloss, and a definition on every noun is its own AI tell. The same rules apply to your reply to the user: don't report with file nicknames, labels or finding numbers they haven't seen.
+
+## 7. Content
 
 - **Turning specifics into generalities**: "many users", "across various fields" instead of the actual numbers and names. Don't delete a specific fact that's in the original.
 - **Filling in**: numbers without a source, made-up examples, placeholders like "[Name]". Don't write what you don't have.

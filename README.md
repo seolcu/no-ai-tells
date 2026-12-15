@@ -2,7 +2,7 @@
 
 An [agent skill](https://agentskills.io) that finds and fixes the patterns that make Korean and English writing, slides and posters read as AI-written.
 
-It covers negative contrast ("not X but Y", "A가 아니라 B"), dashes, Korean translationese, words AI overuses (delve, robust...), oversized numbers and more. The full list is in [`SKILL.md`](skills/no-ai-tells/SKILL.md).
+It covers negative contrast ("not X but Y", "A가 아니라 B"), dashes, Korean translationese, words AI overuses (delve, robust...), references only the writer understands, oversized numbers and more. The full list is in [`SKILL.md`](skills/no-ai-tells/SKILL.md).
 
 ## Install
 
