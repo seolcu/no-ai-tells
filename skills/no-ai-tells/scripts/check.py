@@ -78,7 +78,7 @@ def main(paths):
         if not path.lower().endswith((".html", ".htm")):
             total += list_endings(text, path)
     print(f"\n{total} matches" if total else "No matches")
-    print("Read for what a script can't catch: groups of three, missing transitions, sentence headings, informal verbs in formal text, metaphors and figurative phrasing, literal or ad-hoc term translations, oversized numbers, stacked counts, small grey text, one thing called by many names, the same word in neighboring sentences, claims the source doesn't back.")
+    print("Read for what a script can't catch: topic-dump slides with no single message, groups of three, missing transitions, sentence headings, informal verbs in formal text, metaphors and figurative phrasing, literal or ad-hoc term translations, oversized numbers, stacked counts, small grey text, one thing called by many names, the same word in neighboring sentences, claims the source doesn't back.")
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:

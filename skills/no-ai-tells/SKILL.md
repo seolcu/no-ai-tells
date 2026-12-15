@@ -56,6 +56,7 @@ Most fixes are the same: **replace it with a concrete fact (a name, number, date
 
 ## 4. Headings and structure
 
+- **Topic-dump slides and sections (no single message)**: piling every related fact onto one slide or section to "cover the topic" leaves the audience guessing what the point is (often called information dumping, as opposed to the one-message-per-slide or governing-thought principle). Before writing each slide or section, decide its one governing message as a design constraint, then keep, reorder, split, add or cut content so every element on the page serves that single point. Don't paste a "핵심 요약" or "Key takeaway" banner onto an unfocused list; when every item points to the same message, the audience understands it without being told.
 - **Headings as sentences**: "Why Security Matters More Than Ever", "보안은 더 이상 선택이 아니다". Use short nouns ("Problem", "Market", "문제", "해결 방법").
 - **Title Case in English headings**: "Core technical concept", not "Core Technical Concept" (unless the document has its own rule).
 - **Template structure**: an opening summary, "The importance of ...", "Challenges and opportunities", "Future outlook" sections. Don't make a section that has nothing in it.
