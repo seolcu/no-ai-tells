@@ -17,6 +17,8 @@ P = [
     ("X and Y are different (ko)", r"것과\s.{0,60}?것(은|이)\s*다르"),
     ("counted set", r"(?i)(한|두|세|네|다섯)\s*가지\s*(원칙|교훈|이유|포인트|깨달음)|\b(two|three|four|five) (key )?(takeaways|lessons|principles)\b"),
     ("spoken register (ko)", r"(?:^|(?<=[.!?]\s))(그런데|근데|그래서|암튼|아무튼)(?=[\s,])"),
+    ("informal wording (ko)", r"되게|엄청|사람\s*손|에서\s*뺌|뺀\s*방법|같이\s*틀리|집어넣"),
+    ("figurative idiom (ko)", r"한쪽으로\s*틀리|발목을\s*잡|벽에\s*부딪|숨통을\s*트|길을\s*열|새\s*장을\s*열"),
     ("translationese (ko)", r"(을|를)\s*통해|에\s*있어서?|되어지|보여지|여겨지|하는 것이 중요|결론적으로|주목할 만|라고 할 수 있|것으로 보인다"),
     ("stock phrase (ko)", r"패러다임|새로운 지평|이정표|혁신적|획기적|다양한|효과적으로|핵심적인|자리매김|시사하는 바"),
     ("stock phrase (en)", r"(?i)\b(delve|tapestry|testament|pivotal|crucial|robust|seamless(ly)?|leverag\w*|empower\w*|foster\w*|enhanc\w*|showcas\w*|underscor\w*|intricate|meticulous\w*|vibrant|landscape|realm|multifaceted|unlock\w*|elevat\w*|game[- ]chang\w*|cutting[- ]edge|the only)\b"),
@@ -76,7 +78,7 @@ def main(paths):
         if not path.lower().endswith((".html", ".htm")):
             total += list_endings(text, path)
     print(f"\n{total} matches" if total else "No matches")
-    print("Read for what a script can't catch: groups of three, missing transitions, sentence headings, metaphors, oversized numbers, stacked counts, small grey text, one thing called by many names, the same word in neighboring sentences, claims the source doesn't back.")
+    print("Read for what a script can't catch: groups of three, missing transitions, sentence headings, informal verbs in formal text, metaphors and figurative phrasing, literal or ad-hoc term translations, oversized numbers, stacked counts, small grey text, one thing called by many names, the same word in neighboring sentences, claims the source doesn't back.")
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
