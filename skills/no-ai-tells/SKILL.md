@@ -12,10 +12,12 @@ Most fixes are the same: **replace it with a concrete fact (a name, number, date
 
 1. Read the whole target (text, HTML, Markdown, slide source).
 2. Find what to fix with the lists below. Run `scripts/check.py <file>` first for what a script can catch.
-3. Fix it. Keep the meaning and the facts. Don't invent facts to fill a gap (if there is no concrete example, shorten the sentence).
-4. Read it once more from the top as a first-time reader (section 6). List every label, name, symbol and number, and check that each is explained where it first appears.
-5. Run `scripts/check.py` again and confirm that whatever remains is intended.
-6. Say briefly what you changed and why.
+3. Treat one complaint as a whole class. When the user points out a single sentence, search the entire document and everything paired with it (slides, script, Q&A, report) for the same problem and fix all of it.
+4. Fix it. Keep the meaning and the facts. Don't invent facts to fill a gap (if there is no concrete example, shorten the sentence).
+5. Read it once more from the top as a first-time reader (section 6). List every label, name, symbol and number, and check that each is explained where it first appears.
+6. Check the new text against what was already settled: agreed terms, register, things the user had removed. Rewriting for clarity tends to bring back casual wording and translations the user rejected.
+7. Run `scripts/check.py` again and confirm that whatever remains is intended.
+8. Say briefly what you changed and why.
 
 ## 1. Sentence structure
 
@@ -37,7 +39,7 @@ Most fixes are the same: **replace it with a concrete fact (a name, number, date
 - **Inflated significance**: "pivotal moment", "testament to", "plays a vital role", "reshaping the landscape", and in Korean "중요한 이정표", "새로운 지평", "패러다임 전환". Say what changed and by how much, with numbers, or delete it.
 - **Words AI overuses in English**: delve, tapestry, testament, pivotal, crucial, robust, seamless, leverage, empower, foster, enhance, showcase, underscore, highlight, intricate, meticulous, vibrant, landscape, realm, multifaceted, navigate, unlock, elevate, game-changing, cutting-edge, "the only", "Additionally,", "Moreover,", "Furthermore,", "In conclusion,", "Overall,", "Ultimately,".
 - **Korean translationese and stock phrases**: "~를 통해" (use "~로"), "~에 있어서" (use "~에서" or "~할 때"), "~에 대해" (drop it when it adds nothing), "~되어진다/보여진다" (double passive; use "~된다/보인다"), "~하는 것이 중요하다", "결론적으로", "주목할 만하다", "다양한", "효과적으로", "혁신적인", "획기적인", "핵심적인", "시사하는 바", "~라고 할 수 있다", "~것으로 보인다" (hedging without evidence).
-- **Spoken register in formal Korean**: in a submission, report, cover letter, slide deck or technical presentation, sentence-opening "그런데", "근데", "그래서" and casual words ("~를 잘 아는", "되게", "엄청") read as spoken. Avoiding stiff translationese can also swing too far into casual everyday verbs and phrasing: use "제외하다" instead of "빼다/뺌/뺀", "동일한 오답을 내다" instead of "같이 틀리다", "포함하다" instead of "집어넣다", and "다만", "이에", "따라서" instead of "그런데", "그래서". Keep one ending style too: don't mix "~하였고" with "~했고".
+- **Spoken register in formal Korean**: in a submission, report, cover letter, slide deck or technical presentation, sentence-opening "그런데", "근데", "그래서" and casual words ("~를 잘 아는", "되게", "엄청") read as spoken. Avoiding stiff translationese can also swing too far into casual everyday verbs and phrasing: use "제외하다" instead of "빼다/뺌/뺀", "동일한 오답을 내다" instead of "같이 틀리다", "포함하다" instead of "집어넣다", "측정하다" instead of "재다", "집계하다" instead of "세다", "누락되다" instead of "빠지다", and "다만", "이에", "따라서" instead of "그런데", "그래서". Keep one ending style too: don't mix "~하였고" with "~했고".
 - **Hedges and disclaimers**: "it's important to note", "based on available information", and in Korean "일반적으로", "어느 정도". If you are sure, state it; if you don't know, say so.
 - **Vague attribution**: "Experts argue", "Studies show", and in Korean "전문가들은", "연구에 따르면". Name the actual source or delete it.
 - **Calling one thing by many names**: don't switch between "Hostveil", "the tool", "the solution" and "the platform", or between "엣지 모델" and "작은 모델". Pick one term per concept and use it consistently across the whole document and any paired materials (slides, script, Q&A, report). The same goes for one term in two scripts ("Blue Team" in one paragraph, "블루팀" in the next) or two near-synonyms for one thing ("LLM" and "AI").
@@ -58,6 +60,7 @@ Most fixes are the same: **replace it with a concrete fact (a name, number, date
 ## 4. Headings and structure
 
 - **Topic-dump slides and sections (no single message)**: piling every related fact onto one slide or section to "cover the topic" leaves the audience guessing what the point is (often called information dumping, as opposed to the one-message-per-slide or governing-thought principle). Before writing each slide or section, decide its one governing message as a design constraint, then keep, reorder, split, add or cut content so every element on the page serves that single point. Don't paste a "핵심 요약" or "Key takeaway" banner onto an unfocused list; when every item points to the same message, the audience understands it without being told.
+- **Flat comparison tables**: six rows of equal weight when one difference is the point. Put the deciding rows first and set them apart, and cut rows nobody will use.
 - **Headings as sentences**: "Why Security Matters More Than Ever", "보안은 더 이상 선택이 아니다". Use short nouns ("Problem", "Market", "문제", "해결 방법").
 - **Title Case in English headings**: "Core technical concept", not "Core Technical Concept" (unless the document has its own rule).
 - **Template structure**: an opening summary, "The importance of ...", "Challenges and opportunities", "Future outlook" sections. Don't make a section that has nothing in it.
@@ -67,6 +70,9 @@ Most fixes are the same: **replace it with a concrete fact (a name, number, date
 - **Oversized numbers for emphasis**: 60 to 80 pt number cards, a giant "3x faster". Put figures in body-size sentences, tables or charts.
 - **Small grey text everywhere**: every description, caption and subtitle in light grey small type. Text people need to read gets the body color and size.
 - **Boxes and cards everywhere**: every piece of content in a rounded card with a shadow or a colored background, a colored bar beside each text box. Separate content with thin lines and whitespace.
+- **Emphasis with no reason**: the accent color or a filled box on one of several equal items, or on something other than the page's main point. Highlight at most one thing per page, its conclusion or starting point. If nothing qualifies, highlight nothing.
+- **Uneven spacing and sizes**: padding, gaps, title sizes, icon sizes and row heights that differ from box to box or page to page. Set one value for each and measure the rendered result instead of judging by eye.
+- **A source line on every slide**: when the references are listed at the end, keep a source only on a borrowed figure or table.
 - **Common decoration**: purple-blue gradient backgrounds, italic serif ornaments on a cream background, an icon or emoji before every heading, illustrations that mean nothing.
 - **Every bullet the same length and shape**: let each be as long as its content.
 - The default is a minimal design: white background, black text, one accent color, organized with alignment and whitespace. If the user chose another style, follow it.
@@ -81,7 +87,7 @@ AI writes from everything it read and decided while working, and forgets that th
 - **Use before introduction**: slide 10 relies on something slide 11 introduces. Reordering and editing cause this, so check again after moving things.
 - **Compressed to the point of code**: noun strings only the author can unpack ("정오 구간별 일치율 동일, 우연한 정답 제외"). Write it as a plain statement, even if it takes one more line.
 - **Hidden assumptions and bare numbers**: a figure with no unit, baseline, dataset or condition, or an estimate whose inputs the writer chose and didn't say so. State what it is compared with and which inputs are assumed.
-- **Leftovers from the work**: "as discussed", "수정된 버전", "기존 안과 달리", answers to feedback the reader never saw. Describe the current state only.
+- **Leftovers from the work**: "as discussed", "수정된 버전", "기존 안과 달리", answers to feedback the reader never saw, or an opening that assumes the audience heard an earlier talk. Check what they have actually seen, and describe the current state only.
 
 Explain for the actual audience. Terms they use every day need no gloss, and a definition on every noun is its own AI tell. The same rules apply to your reply to the user: don't report with file nicknames, labels or finding numbers they haven't seen.
 
@@ -91,6 +97,7 @@ Explain for the actual audience. Terms they use every day need no gloss, and a d
 - **Filling in**: numbers without a source, made-up examples, placeholders like "[Name]". Don't write what you don't have.
 - **Stacking counts**: "3일간 30팀 90명 중", "12개 항목", "15단계 시나리오", "40쪽 분량의 보고서" piled up to sound concrete. A number stays only when it changes how the reader judges the claim (a result, a scale that matters). Otherwise keep the fact and drop the count.
 - **Claims the source doesn't back**: polishing tends to sharpen claims. When the text describes a real event (a report, a case, a project), check each factual claim against the source document, and soften or delete what it doesn't support.
+- **Parts that contradict each other**: one page says a number can't be trusted and the next treats it as settled, or the text names a problem and the plan never covers it. Compare claims, limits and plans across the whole document.
 
 ## Keep in mind
 
