@@ -1,0 +1,64 @@
+{
+  "cases": [
+    {
+      "id": "01-ko-notes-edit",
+      "title": "한국어 메모 수정 (2026-2 개선 아이디어 초안)",
+      "mode": "edit",
+      "lang": "ko",
+      "format": "md",
+      "input": "evals/cases/01-ko-notes-edit.md",
+      "task_prompt": "아래 마크다운 문서는 팀 프로젝트 개선 아이디어 메모 초안입니다. 의미와 사실(수치, 출처)은 유지하면서 AI 티를 없애고 자연스럽게 다듬어 주세요.",
+      "focus": "개조식(~함/~음), 미정의 라벨(원인 1~4), 구어체(재다/빼다/사람 손), 용어 혼용(teacher/golden model), 내부자 맥락"
+    },
+    {
+      "id": "02-ko-script-edit",
+      "title": "한국어 발표 대본 수정 (2026-2 Ekya 초안 발췌)",
+      "mode": "edit",
+      "lang": "ko",
+      "format": "md",
+      "input": "evals/cases/02-ko-script-edit.md",
+      "task_prompt": "아래 마크다운 문서는 대학교 전공 수업 최종 발표 대본 초안입니다. 사실과 수치를 유지하면서 공적 발표에 맞게 AI 티와 번역투를 없애고 자연스럽게 다듬어 주세요.",
+      "focus": "공적 문체, 번역투(무생물 주어 수동·추상 명사 종결), 관용표현(사람 손·한쪽으로 틀리다), 결과 주체(uniform scheduler 4배), 미설명 고유명사(Cityscapes/ACDC/V100)"
+    },
+    {
+      "id": "03-en-readme-edit",
+      "title": "영어 README 수정 (PulseCheck 초안)",
+      "mode": "edit",
+      "lang": "en",
+      "format": "md",
+      "input": "evals/cases/03-en-readme-edit.md",
+      "task_prompt": "Edit the English README below to remove AI tells and make it read like a concise, human-written open-source README. Preserve all concrete facts, numbers, and commands.",
+      "focus": "English stock phrases, negative contrast, -ing tails, em-dashes, groups of three, Title Case headings, closing summary, talking to the reader"
+    },
+    {
+      "id": "04-html-slide-edit",
+      "title": "HTML 슬라이드 2장 수정 (Ekya 발표)",
+      "mode": "edit",
+      "lang": "ko",
+      "format": "html",
+      "input": "evals/cases/04-html-slide-edit.html",
+      "task_prompt": "아래 2장짜리 HTML 슬라이드에서 AI가 만든 티가 나는 디자인·구조·문구 문제를 고쳐 주세요. 실제 수치와 사실은 유지하고, 독립 실행 가능한 단일 HTML 파일로 출력하세요.",
+      "focus": "큰 숫자 카드, 박스·그림자·그라데이션 남발, 작은 회색 글씨, 근거 없는 강조, topic dump/핵심 요약 배너, 평탄한 비교표, 자발적 약점 고백, 슬라이드별 출처줄"
+    },
+    {
+      "id": "05-ko-proposal-write",
+      "title": "한국어 기술 요약 작성 (처음부터 쓰기, 무지시)",
+      "mode": "write",
+      "lang": "ko",
+      "format": "md",
+      "input": "evals/cases/05-ko-proposal-write.md",
+      "task_prompt": "주어진 과제 파일의 지시와 사실만 바탕으로 교수님·조교 제출용 1페이지 기술 요약 문서를 마크다운으로 작성하세요.",
+      "focus": "평범한 작성 지시에서 스킬 유무에 따른 차이: 번역투·부정대조·상투어 회피, 독자 맥락 설명, 사실 보존"
+    },
+    {
+      "id": "06-ko-slides-write",
+      "title": "HTML 슬라이드 2장 작성 (처음부터 쓰기, 무지시)",
+      "mode": "write",
+      "lang": "ko",
+      "format": "html",
+      "input": "evals/cases/06-ko-slides-write.md",
+      "task_prompt": "주어진 과제 파일의 지시와 사실만 바탕으로 발표용 2장짜리 독립 실행 가능 HTML 슬라이드를 작성하세요.",
+      "focus": "평범한 슬라이드 작성 지시에서 스킬 유무에 따른 차이: 미니멀 레이아웃 vs 카드·그라데이션·큰 숫자 남발, 한 장 한 메시지, 자발적 약점 고백 회피"
+    }
+  ]
+}
