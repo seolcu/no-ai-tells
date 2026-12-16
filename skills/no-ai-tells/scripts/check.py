@@ -20,6 +20,10 @@ P = [
     ("informal wording (ko)", r"되게|엄청|사람\s*손|에서\s*뺌|뺀\s*방법|뺐(?=기|다|습|고)|같이\s*틀리|집어넣|정확도(?:를|도)?\s*(?:재서|재고|잰|잴|쟀)|떼어\s*(?:주|줘)|로\s*셉니다"),
     ("figurative idiom (ko)", r"한쪽으로\s*틀리|발목을\s*잡|벽에\s*부딪|숨통을\s*트|길을\s*열|새\s*장을\s*열"),
     ("translationese (ko)", r"(을|를)\s*통해|에\s*있어서?|되어지|보여지|여겨지|하는 것이 중요|결론적으로|주목할 만|라고 할 수 있|것으로 보인다"),
+    ("calque (ko)", r"사람\s*라벨|사람의\s*시간|오류\s*라벨"),
+    ("nominalization (ko)", r"[가-힣A-Za-z0-9]+의\s+[가-힣A-Za-z0-9]+\s+(?:학습|전송|삭제|제거|업로드|다운로드|배포|수집|변환)(?:을|를)(?=[\s.,]|$)"),
+    ("inanimate passive (ko)", r"(?:오류|오답|노이즈|편향)(?:이|가)\s*학습(?:되|된|됩|됐|될)"),
+    ("abstract noun ending (ko)", r"(?:다|라)는\s*의미가\s*있|에\s*(?:주는|미치는)\s*영향(?:입니다|이다)"),
     ("stock phrase (ko)", r"패러다임|새로운 지평|이정표|혁신적|획기적|다양한|효과적으로|핵심적인|자리매김|시사하는 바"),
     ("stock phrase (en)", r"(?i)\b(delve|tapestry|testament|pivotal|crucial|robust|seamless(ly)?|leverag\w*|empower\w*|foster\w*|enhanc\w*|showcas\w*|underscor\w*|intricate|meticulous\w*|vibrant|landscape|realm|multifaceted|unlock\w*|elevat\w*|game[- ]chang\w*|cutting[- ]edge|the only)\b"),
     ("connector (en)", r"(?m)^\s*(Additionally|Moreover|Furthermore|In conclusion|Overall|Ultimately),"),
@@ -116,7 +120,7 @@ def main(paths):
         if not path.lower().endswith((".html", ".htm")):
             total += list_endings(text, path)
     print(f"\n{total} matches" if total else "No matches")
-    print("Read for what a script can't catch: insider references a first-time reader can't follow (undefined names and shorthand, use before introduction, hidden assumptions), topic-dump slides with no single message, parts that contradict each other, highlights on something other than the main point, groups of three, missing transitions, sentence headings, informal verbs in formal text, metaphors and figurative phrasing, literal or ad-hoc term translations, oversized numbers, stacked counts, small grey text, one thing called by many names, the same word in neighboring sentences, claims the source doesn't back.")
+    print("Read for what a script can't catch: insider references a first-time reader can't follow (undefined names and shorthand, use before introduction, hidden assumptions), topic-dump slides with no single message, parts that contradict each other, highlights on something other than the main point, groups of three, missing transitions, sentence headings, informal verbs in formal text, metaphors and figurative phrasing, literal or ad-hoc term translations, Korean translationese (calqued noun pairs, 의 nominalizations, inanimate passive subjects, abstract noun endings), oversized numbers, stacked counts, small grey text, one thing called by many names, the same word in neighboring sentences, claims the source doesn't back.")
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
