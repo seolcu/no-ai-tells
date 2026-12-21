@@ -81,7 +81,6 @@ Most fixes are the same: **replace it with a concrete fact (a name, number, date
 - **A source line on every slide**: when the references are listed at the end, keep a source only on a borrowed figure or table.
 - **Common decoration**: purple-blue gradient backgrounds, italic serif ornaments on a cream background, an icon or emoji before every heading, illustrations that mean nothing.
 - **Every bullet the same length and shape**: let each be as long as its content.
-- The default is a minimal design: white background, black text, one accent color, organized with alignment and whitespace. If the user chose another style, follow it.
 
 ## 6. Reader context (insider references)
 
