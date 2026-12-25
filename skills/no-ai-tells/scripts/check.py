@@ -6,6 +6,9 @@ Not every match needs fixing: decide with "Keep in mind" in SKILL.md.
 """
 import html, re, sys
 
+# Start of a sentence: after ". ", or at the start of a line, past indentation and list, quote or heading marks.
+START = r"(?:^[\s>#*+\-]*(?:\d+[.)]\s+)?|(?<=[.!?]\s))"
+
 P = [
     ("dash", r"[—–]|(?<=\s)--(?=\s)"),
     ("arrow", r"[→⇒⟶➔➜←↔]"),
@@ -13,10 +16,10 @@ P = [
     ("emoji", r"[\U0001F300-\U0001FAFF☀-➿]"),
     ("curly quote", r"[“”‘’]"),
     ("negative contrast (ko)", r"(이|가)\s*아니라|단순히\s*\S+\s*(이|가)?\s*아니|라기보다|뿐만?\s*아니라"),
-    ("negative contrast (en)", r"(?i)\bnot (only|just|merely|simply)\b|\bnot \w+(?: \w+)?, but\b|\bit'?s not\b.{0,40}\bit'?s\b|\brather than\b"),
+    ("negative contrast (en)", r"(?i)\bnot (only|just|merely|simply)\b|\bnot \w+(?: \w+)?, but\b|\b(?:it'?s not|(?:is|was)n'?t)\b.{0,40}\bit(?:'?s| was)\b|\brather than\b"),
     ("X and Y are different (ko)", r"것과\s.{0,60}?것(은|이)\s*다르"),
     ("counted set", r"(?i)(한|두|세|네|다섯)\s*가지\s*(원칙|교훈|이유|포인트|깨달음)|\b(two|three|four|five) (key )?(takeaways|lessons|principles)\b"),
-    ("spoken register (ko)", r"(?:^|(?<=[.!?]\s))(그런데|근데|그래서|암튼|아무튼)(?=[\s,])"),
+    ("spoken register (ko)", START + r"(그런데|근데|그래서|암튼|아무튼)(?=[\s,])"),
     ("informal wording (ko)", r"되게|엄청|사람\s*손|에서\s*뺌|뺀\s*방법|뺐(?=기|다|습|고)|같이\s*틀리|집어넣|정확도(?:를|도)?\s*(?:재서|재고|잰|잴|쟀)|떼어\s*(?:주|줘)|로\s*셉니다"),
     ("figurative idiom (ko)", r"한쪽으로\s*틀리|발목을\s*잡|벽에\s*부딪|숨통을\s*트|길을\s*열|새\s*장을\s*열"),
     ("translationese (ko)", r"(을|를)\s*통해|에\s*있어서?|되어지|보여지|여겨지|하는 것이 중요|결론적으로|주목할 만|라고 할 수 있|것으로 보인다"),
@@ -25,8 +28,8 @@ P = [
     ("inanimate passive (ko)", r"(?:오류|오답|노이즈|편향)(?:이|가)\s*학습(?:되|된|됩|됐|될)"),
     ("abstract noun ending (ko)", r"(?:다|라)는\s*의미가\s*있|에\s*(?:주는|미치는)\s*영향(?:입니다|이다)"),
     ("stock phrase (ko)", r"패러다임|새로운 지평|이정표|혁신적|획기적|다양한|효과적으로|핵심적인|자리매김|시사하는 바"),
-    ("stock phrase (en)", r"(?i)\b(delve|tapestry|testament|pivotal|crucial|robust|seamless(ly)?|leverag\w*|empower\w*|foster\w*|enhanc\w*|showcas\w*|underscor\w*|intricate|meticulous\w*|vibrant|landscape|realm|multifaceted|unlock\w*|elevat\w*|game[- ]chang\w*|cutting[- ]edge|the only)\b"),
-    ("connector (en)", r"(?m)^\s*(Additionally|Moreover|Furthermore|In conclusion|Overall|Ultimately),"),
+    ("stock phrase (en)", r"(?i)\b(delv(?:e|es|ed|ing)|tapestry|testament|pivotal|crucial|robust|seamless(ly)?|leverag\w*|empower\w*|foster\w*|enhanc\w*|showcas\w*|underscor\w*|intricate|meticulous\w*|vibrant|landscape|realm|multifaceted|unlock\w*|elevat\w*|game[- ]chang\w*|cutting[- ]edge|the only)\b"),
+    ("connector (en)", START + r"(Additionally|Moreover|Furthermore|In conclusion|Overall|Ultimately),"),
     ("-ing tail", r"(?i),\s+(highlighting|underscoring|reflecting|emphasizing|showcasing|fostering|ensuring|enabling|making it)\b"),
     ("talking to the reader", r"(?i)hope (this|it) helps|let me know|도움이 되(셨|었)?길|궁금한 점"),
     ("hedge", r"(?i)it'?s (important|worth) (to note|noting)|based on (the )?available information|일반적으로|어느 정도"),
@@ -137,7 +140,8 @@ def main(paths):
         text = visible(text, path)
         for no, line in enumerate(text.splitlines(), 1):
             for name, rx in P:
-                for m in re.finditer(rx, line):
+                # AI text often has curly apostrophes, and the patterns are written with straight ones.
+                for m in re.finditer(rx, line if name == "curly quote" else line.replace("’", "'")):
                     total += 1
                     s = line.strip()
                     print(f"{path}:{no}: [{name}] {m.group(0)!r}  {s[:120]}")

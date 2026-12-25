@@ -38,3 +38,15 @@ class Check(unittest.TestCase):
         for enc in ("cp949", "utf-16", "utf-8-sig"):
             self.assertFinds("이를 통해 성과를 냈다.".encode(enc), "translationese (ko)", "t.txt")
 
+    def test_curly_apostrophes_match_like_straight_ones(self):
+        for text in ("It’s not talent, it’s luck.", "This isn't a tool. It's a mindset.", "This isn’t a tool. It’s a mindset."):
+            self.assertFinds(text, "negative contrast (en)")
+        self.assertFinds("It’s important to note this.", "hedge")
+
+    def test_sentence_openers_anywhere_in_a_line(self):
+        for text in ("We grew. Moreover, sales rose.", "- Overall, fine.", "Additionally, x."):
+            self.assertFinds(text, "connector (en)")
+        for text in ("- 그래서 일정을 미룸", "> 그런데 비용이 늘었다.", "1. 근데 늦음", "끝났다. 그래서 쉰다."):
+            self.assertFinds(text, "spoken register (ko)")
+        self.assertFinds("<p>그래서 늦었다.</p>", "spoken register (ko)", "t.html")
+
