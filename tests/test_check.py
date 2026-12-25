@@ -71,3 +71,11 @@ class Check(unittest.TestCase):
         self.assertIn("t.md:4: [arrow]", out)
         self.assertIn("\n1 matches", out)
 
+    def test_ordinary_sentences_are_clean(self):
+        for text in ("흔한 도구가 아니라서 부품이 드물다.", "주말이 아니라면 문을 연다.", "이 길을 열심히 걸었다.",
+                     "사람 손상 여부는 모른다.", "The office isn't far and it's open late."):
+            self.assertClean(text)
+        self.assertFinds("도구가 아니라 습관이다.", "negative contrast (ko)")
+        self.assertFinds("새로운 길을 열었다.", "figurative idiom (ko)")
+        self.assertFinds("사람 손을 거친다.", "informal wording (ko)")
+
