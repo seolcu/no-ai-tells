@@ -15,7 +15,7 @@ P = [
     ("decorative symbol", r"[·✓✔✅★☆≈•▶►◆]"),
     ("emoji", r"(?![✓✔✅★☆➔➜])[\U0001F300-\U0001FAFF☀-➿⭐]"),
     ("curly quote", r"[“”‘’]"),
-    ("negative contrast (ko)", r"(이|가)\s*아니라(?!서|면|도|고|는)|(이|가)\s*아닌(?=\s)(?!\s*(?:가|지|한|이상)(?![가-힣]))|단순히\s*\S+\s*(이|가)?\s*아니|라기보다|뿐만?\s*아니라"),
+    ("negative contrast (ko)", r"(이|가)\s*아니라(?!서|면|도|고|는)|(이|가)\s*아닌(?=\s)(?!\s*(?:가|지|한|이상)(?![가-힣]))(?!\s*(?:경우|듯|때|것\s*같))|단순히\s*\S+\s*(이|가)?\s*아니|라기보다|뿐만?\s*아니라"),
     ("negative contrast (en)", r"(?i)\bnot (only|just|merely|simply)\b|\bnot \w+(?: \w+)?, but\b|\bit'?s not\b.{0,40}\bit'?s\b|\b(?:is|was)n'?t\b.{0,40}[,.;:—–-]\s*it(?:'?s| was)\b|\brather than\b"),
     ("X and Y are different (ko)", r"것과\s.{0,60}?것(은|이)\s*다르"),
     ("counted set", r"(?i)(한|두|세|네|다섯)\s*가지\s*(원칙|교훈|이유|포인트|깨달음)|\b(two|three|four|five) (key )?(takeaways|lessons|principles)\b"),
@@ -109,7 +109,16 @@ def visible(text, name):
     elif name.lower().endswith((".md", ".markdown")):
         # Fill code with "x" so commands, arrows and flags in it don't match. Line breaks and backticks stay.
         fill = lambda m: re.sub(r"[^\s`]", "x", m.group(0))
-        text = re.sub(r"(?ms)^[ \t>]*(`{3,}|~{3,})[^\n]*\n.*?^[ \t>]*\1[`~]*[ \t]*$", fill, text)
+        lines, fence = text.split("\n"), None
+        for i, line in enumerate(lines):
+            if fence:
+                m = re.match(r"[ \t>]*(`{3,}|~{3,})[ \t]*$", line)
+                lines[i] = fill(re.match(r".*", line))
+                if m and m[1].startswith(fence):
+                    fence = None
+            elif m := re.match(r"[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(`{3,}(?=[^`]*$)|~{3,})", line):
+                fence = m[1]
+        text = "\n".join(lines)
         text = re.sub(r"(?<!`)(`+)(?!`)[^\n]+?(?<!`)\1(?!`)", fill, text)
     return text
 

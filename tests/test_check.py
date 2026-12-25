@@ -88,4 +88,9 @@ class Check(unittest.TestCase):
         self.assertFinds("단순한 도구가 아닌 동반자입니다.", "negative contrast (ko)")
         self.assertFinds("이를 통하여 비용을 줄였다.", "translationese (ko)")
         self.assertClean("비가 아닌 한 진행한다. 문제가 아닌 이상 넘어간다. 오류가 아닌지 본다.")
+        self.assertClean("본인이 아닌 경우 위임장을 낸다. 문제가 아닌 듯하다. 잘못이 아닌 것 같다.")
 
+    def test_fence_in_a_list_does_not_hide_the_prose_after_it(self):
+        out = run("- ```bash\n  a → b\n  ```\n\n끝 → 시작\n\n```bash\nc → d\n```\n")[1]
+        self.assertIn("t.md:5: [arrow]", out)
+        self.assertIn("\n1 matches", out)
