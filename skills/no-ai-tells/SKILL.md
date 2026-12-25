@@ -11,12 +11,12 @@ Most fixes are the same: **replace it with a concrete fact (a name, number, date
 ## Steps
 
 1. Read the whole target (text, HTML, Markdown, slide source).
-2. Find what to fix with the lists below. Run `scripts/check.py <file>` first for what a script can catch.
+2. Find what to fix with the lists below. Run `python3 <skill folder>/scripts/check.py <file>` first for what a script can catch. The skill folder is the one this SKILL.md is in, not the user's project. The script reads text files (txt, Markdown, HTML), so export the text of a .pptx, .docx or .pdf to a temporary file first. If the script can't run, use the lists alone and say so in step 8.
 3. Treat one complaint as a whole class. When the user points out a single sentence, search the entire document and everything paired with it (slides, script, Q&A, report) for the same problem and fix all of it.
 4. Fix it. Keep the meaning and the facts. Don't invent facts to fill a gap (if there is no concrete example, shorten the sentence).
 5. Read it once more from the top as a first-time reader (section 6). List every label, name, symbol and number, and check that each is explained where it first appears.
 6. Check the new text against what was already settled: agreed terms, register, things the user had removed. Rewriting for clarity tends to bring back casual wording and translations the user rejected.
-7. Run `scripts/check.py` again and confirm that whatever remains is intended.
+7. Run `check.py` again and confirm that whatever remains is intended.
 8. Say briefly what you changed and why.
 
 ## 1. Sentence structure
