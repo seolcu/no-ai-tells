@@ -21,7 +21,7 @@ Most fixes are the same: **replace it with a concrete fact (a name, number, date
 
 ## 1. Sentence structure
 
-- **Negative contrast (the most common)**: "not X but Y", "It's not just X, it's Y", "not only... but also", "Y rather than X", and in Korean "A가 아니라 B", "단순히 A가 아니라 B", "A라기보다 B", "A일 뿐 아니라 B도", and the "X and Y are different" form ("A를 아는 것과 B를 아는 것은 다르다"). Write only what you mean (Y): "A는 B까지 알아야 쓸 수 있다".
+- **Negative contrast (the most common)**: "not X but Y", "It's not just X, it's Y", "not only... but also", "Y rather than X", and in Korean "A가 아니라 B", "A가 아닌 B", "단순히 A가 아니라 B", "A라기보다 B", "A일 뿐 아니라 B도", and the "X and Y are different" form ("A를 아는 것과 B를 아는 것은 다르다"). Write only what you mean (Y): "A는 B까지 알아야 쓸 수 있다".
 - **Repeated negation, then the punchline**: "It's not talent. It's not luck. It's consistency." Write only the conclusion.
 - **Mechanical groups of three**: three adjectives, nouns or verbs lined up for rhythm ("fast, safe and easy", "explains, fixes and protects"). A list of facts that really has three items is fine. If it's there for rhythm, cut it to two or make one item concrete. Be suspicious when every bullet list has three items.
 - **"-ing" tails**: "..., highlighting its importance", "..., reflecting broader trends", "underscoring", "fostering", "showcasing". Delete them.

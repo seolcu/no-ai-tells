@@ -84,3 +84,8 @@ class Check(unittest.TestCase):
             self.assertFinds(text, "stock phrase (en)")
         self.assertFinds("In summary, it works.", "connector (en)")
 
+    def test_korean_variants(self):
+        self.assertFinds("단순한 도구가 아닌 동반자입니다.", "negative contrast (ko)")
+        self.assertFinds("이를 통하여 비용을 줄였다.", "translationese (ko)")
+        self.assertClean("비가 아닌 한 진행한다. 문제가 아닌 이상 넘어간다. 오류가 아닌지 본다.")
+
