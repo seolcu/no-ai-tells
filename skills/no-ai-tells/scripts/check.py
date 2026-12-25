@@ -105,11 +105,36 @@ def visible(text, name):
         text = html.unescape(text)
     return text
 
+def read(path):
+    """The file as text, or None with a message on stderr. Never a silent "No matches" for a file that wasn't read."""
+    try:
+        with open(path, "rb") as f:
+            data = f.read()
+    except OSError as e:
+        print(f"{path}: not checked, {e.strerror}", file=sys.stderr)
+        return None
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        encodings = ["utf-16"]
+    elif b"\0" in data or data.startswith(b"%PDF"):
+        encodings = []
+    else:
+        encodings = ["utf-8-sig", "cp949"]
+    for enc in encodings:
+        try:
+            return data.decode(enc).replace("\r\n", "\n")
+        except UnicodeDecodeError:
+            pass
+    print(f"{path}: not checked, not a text file (export .pptx, .docx or .pdf to text first)", file=sys.stderr)
+    return None
+
 def main(paths):
-    total = 0
+    total = unread = 0
     for path in paths:
-        with open(path, encoding="utf-8", errors="replace") as f:
-            text = visible(f.read(), path)
+        text = read(path)
+        if text is None:
+            unread += 1
+            continue
+        text = visible(text, path)
         for no, line in enumerate(text.splitlines(), 1):
             for name, rx in P:
                 for m in re.finditer(rx, line):
@@ -121,10 +146,13 @@ def main(paths):
         acronyms(text, path)
         if not path.lower().endswith((".html", ".htm")):
             total += list_endings(text, path)
+    if unread == len(paths):
+        return 1
     print(f"\n{total} matches" if total else "No matches")
     print("Read for what a script can't catch: insider references a first-time reader can't follow (undefined names and shorthand, use before introduction, hidden assumptions), topic-dump slides with no single message, parts that contradict each other, highlights on something other than the main point, groups of three, missing transitions, sentence headings, informal verbs in formal text, metaphors and figurative phrasing, literal or ad-hoc term translations, Korean translationese (calqued noun pairs, 의 nominalizations, inanimate passive subjects, abstract noun endings), oversized numbers, stacked counts, small grey text, one thing called by many names, the same word in neighboring sentences, claims the source doesn't back.")
+    return 1 if unread else 0
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         sys.exit(__doc__)
-    main(sys.argv[1:])
+    sys.exit(main(sys.argv[1:]))

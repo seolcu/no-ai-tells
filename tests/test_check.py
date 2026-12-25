@@ -25,3 +25,16 @@ class Check(unittest.TestCase):
         out = run('<style>\na{}\nb{}\n</style>\n<!-- x\ny -->\n<div\n class="x">효과적으로</div>\n', "t.html")[1]
         self.assertIn("t.html:8: [stock phrase (ko)]", out)
 
+    def test_file_that_cannot_be_read_is_not_reported_clean(self):
+        for content in (b"PK\x03\x04\x00\x00", b"%PDF-1.7\n"):
+            code, out, err = run(content, "t.docx")
+            self.assertEqual((code, out), (1, ""))
+            self.assertIn("not checked", err)
+        r = subprocess.run([sys.executable, str(CHECK), "/nonexistent.md"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1)
+        self.assertNotIn("Traceback", r.stderr)
+
+    def test_other_encodings(self):
+        for enc in ("cp949", "utf-16", "utf-8-sig"):
+            self.assertFinds("이를 통해 성과를 냈다.".encode(enc), "translationese (ko)", "t.txt")
+
