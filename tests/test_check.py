@@ -79,3 +79,8 @@ class Check(unittest.TestCase):
         self.assertFinds("새로운 길을 열었다.", "figurative idiom (ko)")
         self.assertFinds("사람 손을 거친다.", "informal wording (ko)")
 
+    def test_english_phrases_listed_in_skill_md(self):
+        for text in ("It serves as a hub.", "It stands as proof.", "The app boasts speed.", "It plays a vital role."):
+            self.assertFinds(text, "stock phrase (en)")
+        self.assertFinds("In summary, it works.", "connector (en)")
+
