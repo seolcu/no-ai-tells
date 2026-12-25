@@ -521,6 +521,13 @@ def main():
 
     rng = random.Random(args.seed)
     mapping = {"run_id": run_dir.name, "seed": args.seed, "cases": {}}
+    # Keep the A/B order of an earlier run. Judgments already made (in the browser or judgments.json) refer to it.
+    mapping_path = run_dir / "mapping.json"
+    earlier = {}
+    if mapping_path.exists():
+        earlier = json.loads(mapping_path.read_text(encoding="utf-8"))["cases"]
+        mapping["cases"].update(earlier)
+        print(f"Keeping the A/B order in {mapping_path} (delete it and the old judgments to reshuffle)")
     metrics = {"run_id": run_dir.name, "cases": {}}
     review_items = []
 
@@ -570,7 +577,10 @@ def main():
         treat_text = treat_path.read_text(encoding="utf-8", errors="replace")
         input_text = input_path.read_text(encoding="utf-8", errors="replace")
 
-        if rng.random() < 0.5:
+        baseline_first = rng.random() < 0.5
+        if cid in earlier:
+            baseline_first = earlier[cid]["A"] == "baseline"
+        if baseline_first:
             mapping["cases"][cid] = {"A": "baseline", "B": "treatment"}
             a_text, b_text = base_text, treat_text
         else:
@@ -589,7 +599,7 @@ def main():
             "B": b_text,
         })
 
-    (run_dir / "mapping.json").write_text(json.dumps(mapping, ensure_ascii=False, indent=2), encoding="utf-8")
+    mapping_path.write_text(json.dumps(mapping, ensure_ascii=False, indent=2), encoding="utf-8")
     (run_dir / "metrics.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
     review_path = run_dir / "review.html"
     review_path.write_text(build_html(run_dir.name, review_items), encoding="utf-8")
