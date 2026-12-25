@@ -13,7 +13,7 @@ P = [
     ("dash", r"[—–]|(?<=\s)--(?=\s)"),
     ("arrow", r"[→⇒⟶➔➜←↔]"),
     ("decorative symbol", r"[·✓✔✅★☆≈•▶►◆]"),
-    ("emoji", r"[\U0001F300-\U0001FAFF☀-➿]"),
+    ("emoji", r"(?![✓✔✅★☆➔➜])[\U0001F300-\U0001FAFF☀-➿⭐]"),
     ("curly quote", r"[“”‘’]"),
     ("negative contrast (ko)", r"(이|가)\s*아니라|단순히\s*\S+\s*(이|가)?\s*아니|라기보다|뿐만?\s*아니라"),
     ("negative contrast (en)", r"(?i)\bnot (only|just|merely|simply)\b|\bnot \w+(?: \w+)?, but\b|\b(?:it'?s not|(?:is|was)n'?t)\b.{0,40}\bit(?:'?s| was)\b|\brather than\b"),
@@ -22,7 +22,7 @@ P = [
     ("spoken register (ko)", START + r"(그런데|근데|그래서|암튼|아무튼)(?=[\s,])"),
     ("informal wording (ko)", r"되게|엄청|사람\s*손|에서\s*뺌|뺀\s*방법|뺐(?=기|다|습|고)|같이\s*틀리|집어넣|정확도(?:를|도)?\s*(?:재서|재고|잰|잴|쟀)|떼어\s*(?:주|줘)|로\s*셉니다"),
     ("figurative idiom (ko)", r"한쪽으로\s*틀리|발목을\s*잡|벽에\s*부딪|숨통을\s*트|길을\s*열|새\s*장을\s*열"),
-    ("translationese (ko)", r"(을|를)\s*통해|에\s*있어서?|되어지|보여지|여겨지|하는 것이 중요|결론적으로|주목할 만|라고 할 수 있|것으로 보인다"),
+    ("translationese (ko)", r"(을|를)\s*통해|에\s*있어(?:서(?:는|도|의)?)?(?![가-힣])|되어지|보여지|여겨지|하는 것이 중요|결론적으로|주목할 만|라고 할 수 있|것으로 보인다"),
     ("calque (ko)", r"사람\s*라벨|사람의\s*시간|오류\s*라벨"),
     ("nominalization (ko)", r"[가-힣A-Za-z0-9]+의\s+[가-힣A-Za-z0-9]+\s+(?:학습|전송|삭제|제거|업로드|다운로드|배포|수집|변환)(?:을|를)(?=[\s.,]|$)"),
     ("inanimate passive (ko)", r"(?:오류|오답|노이즈|편향)(?:이|가)\s*학습(?:되|된|됩|됐|될)"),
@@ -63,7 +63,7 @@ def list_endings(text, path):
     return found
 
 # Numbered labels ("원인 2", "Option B") that no line introduces. Reported once per label.
-LABEL = re.compile(r"(원인|문제|한계|방법|방안|대안|기준|가정|가설|요인|유형|조건|쟁점)\s?(\d{1,2})(?![\d.,]*\s?(?:개|가지|건|명|번|장|초|분|시간|일|년|배|%|월))"
+LABEL = re.compile(r"(원인|문제|한계|방법|방안|대안|기준|가정|가설|요인|유형|조건|쟁점)\s?(\d{1,2})(?![\d-]|\.\d)(?![\d.,]*\s?(?:개|가지|건|명|번|장|초|분|시간|일|년|배|%|월))"
                    r"|\b(Problem|Issue|Cause|Option|Phase|Approach|Assumption|Hypothesis|Finding|Criterion)\s(\d{1,2}|[A-D])\b")
 LEAD = r"(?:^|\s{3,}|\t|\|)[\s#>*|+\-\d.()]*"   # start of a line, or of a column in text from a PDF or table
 NAME = r"(?:\s*(?:[:|\t]|\*\*|\s{2,})\s*\S|[\s.,()\-]+(?=\S*[^\W\d_]{2}))"   # the label, a separator, then a name

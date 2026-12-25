@@ -50,3 +50,17 @@ class Check(unittest.TestCase):
             self.assertFinds(text, "spoken register (ko)")
         self.assertFinds("<p>그래서 늦었다.</p>", "spoken register (ko)", "t.html")
 
+    def test_location_is_not_translationese(self):
+        self.assertClean("설정 파일은 폴더에 있어야 하고, 집에 있어도 접속됩니다.")
+        self.assertFinds("운영에 있어서 비용이 문제다.", "translationese (ko)")
+        self.assertFinds("운영에 있어 비용이 문제다.", "translationese (ko)")
+
+    def test_dates_and_decimals_are_not_labels(self):
+        self.assertClean("매출은 기준 2026-10-02 환율로 계산했고 기준 2.5점 이상만 남겼다.")
+        self.assertFinds("먼저 원인 2를 고쳤다.", "label never introduced")
+        self.assertClean("원인 2: 라벨 오류\n먼저 원인 2를 고쳤다.")
+
+    def test_one_symbol_is_counted_once(self):
+        self.assertIn("\n3 matches", run("✅ 완료 ★ 중요 ➜ 다음")[1])
+        self.assertFinds("🚀 출시", "emoji")
+
