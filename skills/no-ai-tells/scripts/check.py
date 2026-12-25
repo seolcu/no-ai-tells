@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Checks text for AI-tell patterns a script can catch. Usage: check.py <file>... (txt, md, html or other text files)
 
-For HTML it checks only the visible text, without tags, <style> or <script>. It prints each matching line with the pattern name.
+For HTML it checks only the visible text, without tags, <style> or <script>, and for Markdown it skips code. It prints each matching line with the pattern name.
 Not every match needs fixing: decide with "Keep in mind" in SKILL.md.
 """
 import html, re, sys
@@ -106,6 +106,11 @@ def visible(text, name):
         text = re.sub(r"(?s)<!--.*?-->", gone, text)
         text = re.sub(r"<[^>]+>", gone, text)
         text = html.unescape(text)
+    elif name.lower().endswith((".md", ".markdown")):
+        # Fill code with "x" so commands, arrows and flags in it don't match. Line breaks and backticks stay.
+        fill = lambda m: re.sub(r"[^\s`]", "x", m.group(0))
+        text = re.sub(r"(?ms)^[ \t>]*(`{3,}|~{3,})[^\n]*\n.*?^[ \t>]*\1[`~]*[ \t]*$", fill, text)
+        text = re.sub(r"(?<!`)(`+)(?!`)[^\n]+?(?<!`)\1(?!`)", fill, text)
     return text
 
 def read(path):

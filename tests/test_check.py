@@ -64,3 +64,10 @@ class Check(unittest.TestCase):
         self.assertIn("\n3 matches", run("✅ 완료 ★ 중요 ➜ 다음")[1])
         self.assertFinds("🚀 출시", "emoji")
 
+    def test_markdown_code_is_skipped(self):
+        self.assertClean("Run `git checkout -- a.txt`.\n\n```bash\ngit checkout -- a.txt  # a → b\n```\n")
+        self.assertClean("- 원인 1: `teacher` 라벨\n\n원인 1을 고침\n")
+        out = run("```\na → b\n```\n끝 → 시작\n")[1]
+        self.assertIn("t.md:4: [arrow]", out)
+        self.assertIn("\n1 matches", out)
+
