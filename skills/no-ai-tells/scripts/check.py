@@ -97,9 +97,11 @@ def acronyms(text, path):
 
 def visible(text, name):
     if name.lower().endswith((".html", ".htm")):
-        text = re.sub(r"(?is)<(style|script)\b.*?</\1>", "", text)
-        text = re.sub(r"(?s)<!--.*?-->", "", text)
-        text = re.sub(r"<[^>]+>", " ", text)
+        # Keep the line breaks inside what is removed, so line numbers still match the file.
+        gone = lambda m: " " + "\n" * m.group(0).count("\n")
+        text = re.sub(r"(?is)<(style|script)\b.*?</\1>", gone, text)
+        text = re.sub(r"(?s)<!--.*?-->", gone, text)
+        text = re.sub(r"<[^>]+>", gone, text)
         text = html.unescape(text)
     return text
 
