@@ -94,3 +94,23 @@ class Check(unittest.TestCase):
         out = run("- ```bash\n  a → b\n  ```\n\n끝 → 시작\n\n```bash\nc → d\n```\n")[1]
         self.assertIn("t.md:5: [arrow]", out)
         self.assertIn("\n1 matches", out)
+
+    def test_korean_conjugated_verbs_are_caught(self):
+        for text in ("그렇게 되어진다.", "잘 보여진다.", "핵심으로 여겨진다.",
+                     "그렇게 되어집니다.", "오류가 보여졌다.", "잘못 되어진 설정이다.", "핵심으로 여겨짐.",
+                     "효과가 큰 것으로 보입니다.", "비용이 줄어든 것으로 보임.", "원인이 다른 것으로 보였다."):
+            self.assertFinds(text, "translationese (ko)")
+        self.assertIn("\n1 matches", run("원인이 있는 것으로 보여집니다.")[1])
+        for text in ("A를 아는 것과 B를 아는 것은 다릅니다.", "이론을 아는 것과 쓰는 것은 다름.",
+                     "보는 것과 하는 것은 다른 문제다.", "보는 것과 직접 하는 것은 달랐다."):
+            self.assertFinds(text, "X and Y are different (ko)")
+        for text in ("두 모델이 같이 틀립니다.", "두 모델이 같이 틀림.", "정확도를 잽니다.", "정확도를 재는 과정이다."):
+            self.assertFinds(text, "informal wording (ko)")
+        for text in ("한쪽으로 틀립니다.", "한쪽으로 틀렸다.", "새로운 길을 연다.", "새로운 길을 엽니다.",
+                     "새로운 길을 여는 기술이다.", "새 장을 연다.", "새 장을 엽니다."):
+            self.assertFinds(text, "figurative idiom (ko)")
+        for text in ("오류가 학습됨.", "오류가 학습돼서 남는다."):
+            self.assertFinds(text, "inanimate passive (ko)")
+        for text in ("이것으로 보여준다.", "그것으로 보여 주었다.", "그렇게 된다. 잘 보인다.",
+                     "정확도를 재현했다. 정확도를 재평가했다.", "두 길을 연결했다. 길을 연장했다."):
+            self.assertClean(text)
