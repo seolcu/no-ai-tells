@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Checks text for AI-tell patterns a script can catch. Usage: check.py <file>... (txt, md, html or other text files)
 
-For HTML it checks only the visible text, without tags, <style> or <script>, and for Markdown it skips code. It prints each matching line with the pattern name.
+For HTML it checks only the visible text, without tags, <style> or <script>, and for Markdown it skips code and link URLs. It prints each matching line with the pattern name.
 Not every match needs fixing: decide with "Keep in mind" in SKILL.md.
 """
 import html, re, sys
@@ -98,6 +98,12 @@ def acronyms(text, path):
         print(f"{path}: [look through] acronyms with no explanation in parentheses: "
               + ", ".join(f"{w} ({count[w]})" for w in sorted(left, key=lambda w: count[w])))
 
+# The URL of a Markdown link: [text](url), [label]: url, <url>. Readers don't see it, like an href in HTML.
+LINK_URL = re.compile(
+    r"""(?<=\]\()(?:<[^<>\n]*>|(?:[^\s()]|\([^\s()]*\))+)(?=(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^()\n]*\)))?[ \t]*\))"""
+    r"""|(^[ ]{0,3}\[(?!\^)[^\]\n]+\]:[ \t]*)(?:<[^<>\n]*>|[^\s<]*/\S*|#\S+|[A-Za-z0-9_.%-]+\.[A-Za-z]{2,5})(?=[ \t]*(?:["'(].*)?$)"""
+    r"""|<(?:https?|ftp|mailto):[^<>\s]*>""", re.M)
+
 def visible(text, name):
     if name.lower().endswith((".html", ".htm")):
         # Keep the line breaks inside what is removed, so line numbers still match the file.
@@ -107,19 +113,25 @@ def visible(text, name):
         text = re.sub(r"<[^>]+>", gone, text)
         text = html.unescape(text)
     elif name.lower().endswith((".md", ".markdown")):
-        # Fill code with "x" so commands, arrows and flags in it don't match. Line breaks and backticks stay.
+        # Fill code and link URLs with "x" so commands, arrows, flags and words in them don't match. Line breaks and backticks stay.
         fill = lambda m: re.sub(r"[^\s`]", "x", m.group(0))
         lines, fence = text.split("\n"), None
+        quotes = lambda line: re.match(r"(?:[ \t]*>)*", line)[0].count(">")
         for i, line in enumerate(lines):
+            # A fence opened in a quote ends with the quote, closed or not.
+            if fence and quotes(line) < depth:
+                fence = None
             if fence:
                 m = re.match(r"[ \t>]*(`{3,}|~{3,})[ \t]*$", line)
                 lines[i] = fill(re.match(r".*", line))
                 if m and m[1].startswith(fence):
                     fence = None
             elif m := re.match(r"[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(`{3,}(?=[^`]*$)|~{3,})", line):
-                fence = m[1]
+                fence, depth = m[1], quotes(line)
         text = "\n".join(lines)
         text = re.sub(r"(?<!`)(`+)(?!`)[^\n]+?(?<!`)\1(?!`)", fill, text)
+        # The reference-definition form keeps its [label]: only what follows is filled.
+        text = LINK_URL.sub(lambda m: (m[1] or "") + re.sub(r"\S", "x", m[0][len(m[1] or ""):]), text)
     return text
 
 def read(path):
