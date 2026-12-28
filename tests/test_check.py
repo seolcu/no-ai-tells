@@ -1,5 +1,5 @@
 """Run with: python3 -m unittest discover -s tests"""
-import subprocess, sys, tempfile, unittest
+import subprocess, sys, tempfile, time, unittest
 from pathlib import Path
 
 CHECK = Path(__file__).resolve().parents[1] / "skills" / "no-ai-tells" / "scripts" / "check.py"
@@ -125,3 +125,35 @@ class Check(unittest.TestCase):
                      "물길을 연다.", "숨길을 여는 응급 처치다.",
                      "이 길을 연 100만 명이 이용한다.", "그 길을 연 2회 보수한다."):
             self.assertClean(text)
+
+    def test_markdown_link_urls_are_skipped(self):
+        url = "https://example.com/how-we-leverage--robust\u2013tools"
+        for text in (f"[guide]({url})", f'[guide]({url} "Guide")', f"[guide](<{url}>)", f"[1]: <{url}>",
+                     f"[1]: {url}", f'[1]: {url} "Guide"', "![chart](img/landscape.png)",
+                     "[wiki](https://en.wikipedia.org/wiki/Realm_(band))", "[top](#crucial)"):
+            self.assertClean(text + "\n")
+
+    def test_text_around_a_link_url_is_still_checked(self):  # passes without the URL skipping too
+        for text in ("[a robust guide](https://example.com)", '[guide](https://example.com "A robust guide")',
+                     "[1]: https://example.com \"A robust guide\"", "[^1]: robust.", "[Note]: robust.",
+                     "[guide](a robust one)", "See https://example.com, a robust one.", "<https://example.com/robust>"):
+            self.assertFinds(text, "stock phrase (en)")
+        self.assertFinds("[guide](https://example.com)를 통해 배웠다.", "translationese (ko)")
+
+    def test_unclosed_fence_in_a_quote_ends_with_the_quote(self):
+        out = run("> ```\n> a \u2192 b\n\nc \u2192 d\n")[1]
+        self.assertIn("t.md:4: [arrow]", out)
+        self.assertIn("\n1 matches", out)
+        self.assertFinds("> > ~~~\n> > x\n> a robust one\n", "stock phrase (en)")
+        out = run("> ```\n> x\n```\na \u2192 b\n```\n")[1]
+        self.assertIn("No matches", out)
+
+    def test_quoted_fence_line_does_not_close_an_unquoted_fence(self):
+        self.assertClean("```\n> ```\n> ```\na \u2192 b\n")
+        out = run("```\n> ```\nx\n```\nc \u2192 d\n")[1]
+        self.assertIn("t.md:5: [arrow]", out)
+
+    def test_long_reference_destination_is_fast(self):
+        start = time.monotonic()
+        self.assertClean("[i]: " + "/" * 50000 + " x\n")
+        self.assertLess(time.monotonic() - start, 10)
