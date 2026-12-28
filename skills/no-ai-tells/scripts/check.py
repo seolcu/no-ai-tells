@@ -98,11 +98,10 @@ def acronyms(text, path):
         print(f"{path}: [look through] acronyms with no explanation in parentheses: "
               + ", ".join(f"{w} ({count[w]})" for w in sorted(left, key=lambda w: count[w])))
 
-# The URL of a Markdown link: [text](url), [label]: url, <url>. Readers don't see it, like an href in HTML.
+# The URL of a Markdown link: [text](url), [label]: url. Readers don't see it, like an href in HTML. An <url> autolink is shown, so it is checked.
 LINK_URL = re.compile(
     r"""(?<=\]\()(?:<[^<>\n]*>|(?:[^\s()]|\([^\s()]*\))+)(?=(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^()\n]*\)))?[ \t]*\))"""
-    r"""|(^[ ]{0,3}\[(?!\^)[^\]\n]+\]:[ \t]*)(?:<[^<>\n]*>|[^\s<]*/\S*|#\S+|[A-Za-z0-9_.%-]+\.[A-Za-z]{2,5})(?=[ \t]*(?:["'(].*)?$)"""
-    r"""|<(?:https?|ftp|mailto):[^<>\s]*>""", re.M)
+    r"""|(^[ ]{0,3}\[(?!\^)[^\]\n]+\]:[ \t]*)(?:<[^<>\n]*>|[^\s</]*/\S*|#\S+|[A-Za-z0-9_.%-]+\.[A-Za-z]{2,5})(?=[ \t]*(?:["'(].*)?$)""", re.M)
 
 def visible(text, name):
     if name.lower().endswith((".html", ".htm")):
@@ -124,7 +123,8 @@ def visible(text, name):
             if fence:
                 m = re.match(r"[ \t>]*(`{3,}|~{3,})[ \t]*$", line)
                 lines[i] = fill(re.match(r".*", line))
-                if m and m[1].startswith(fence):
+                # A ">" line in a fence outside the quote is code, not the closing fence.
+                if m and m[1].startswith(fence) and quotes(line) == depth:
                     fence = None
             elif m := re.match(r"[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(`{3,}(?=[^`]*$)|~{3,})", line):
                 fence, depth = m[1], quotes(line)
