@@ -1,5 +1,5 @@
 """Run with: python3 -m unittest discover -s tests"""
-import subprocess, sys, tempfile, time, unittest
+import re, subprocess, sys, tempfile, time, unittest
 from pathlib import Path
 
 CHECK = Path(__file__).resolve().parents[1] / "skills" / "no-ai-tells" / "scripts" / "check.py"
@@ -156,4 +156,74 @@ class Check(unittest.TestCase):
     def test_long_reference_destination_is_fast(self):
         start = time.monotonic()
         self.assertClean("[i]: " + "/" * 50000 + " x\n")
+        self.assertLess(time.monotonic() - start, 10)
+
+    def assertLines(self, text, *numbers):
+        """The lines where "robust" is reported, out of all the lines that have it."""
+        out = run(text)[1]
+        found = [int(n) for n in re.findall(r"t\.md:(\d+): \[stock phrase \(en\)\]", out)]
+        self.assertEqual(found, list(numbers), f"{text!r}\n{out}")
+
+    def test_unclosed_fence_in_a_list_ends_with_the_list_item(self):
+        self.assertLines("- ```\n  robust\n\nrobust\n", 4)
+        self.assertLines("1. item\n\n   ```\n   robust\nrobust\n", 5)
+        self.assertLines("- ```\n  robust\n- robust\n", 3)
+        self.assertLines("- a\n  - ~~~\n    robust\n  robust\n", 4)
+        self.assertLines("> - ```\n>   robust\n> robust\n", 3)
+        # The fence lines after it open and close a fence of their own.
+        self.assertLines("- ```\n  x\n\n> ```\n> robust\n> ```\n\nrobust\n", 8)
+        self.assertLines("- ```\n  x\n```\nrobust\n```\nrobust\n", 6)
+
+    def test_closed_fence_in_a_list_is_code(self):
+        self.assertLines("- a\n\n  ```\n  robust\n\n  robust\n  ```\n\n  robust\n", 9)
+        self.assertLines("10. ```\n    robust\n    ```\nrobust\n", 4)
+
+    def test_indented_code_block_is_skipped(self):
+        self.assertLines("x\n\n    robust\n\n    robust\nrobust\n", 6)
+        self.assertLines("# t\n    robust\n")
+        self.assertLines("\trobust\n")
+        self.assertLines("- a\n\n      robust\n\n  robust\n", 5)
+        self.assertLines("> a\n>\n>     robust\n")
+        self.assertLines(">     robust\n")
+        self.assertLines("-\n\n    robust\n")
+        # An indented line of backticks is code, not the start of a fence.
+        self.assertLines("x\n\n    ```\nrobust\n", 4)
+
+    def test_indented_prose_is_still_checked(self):
+        self.assertLines("a\n    robust\n", 2)
+        self.assertLines("- a\n\n    robust\n\n  robust\n", 3, 5)
+        self.assertLines("1. a\n\n   robust\n", 3)
+        self.assertLines("- a\n    - b\n\n        robust\n    - robust\n", 4, 5)
+        self.assertLines("-\ta\n\n\trobust\n", 3)
+        self.assertLines("- a\nb\n    robust\n", 3)
+        self.assertLines("> a\n    robust\n", 2)
+        self.assertLines("- > a\n\n  robust\n", 3)
+        self.assertLines("a\n2) b\n    robust\n", 3)
+        self.assertLines("| h |\n|---|\n    robust\n", 3)
+
+    def test_indented_text_in_extensions_and_html_is_still_checked(self):
+        for head in ("[^1]: a", "Term\n: a", '!!! note', '??? note "t"', '=== "Tab"', "<!--", "<pre>"):
+            self.assertFinds(f"{head}\n\n    a robust one\n", "stock phrase (en)")
+        self.assertFinds("---\nd: |\n\n    a robust one\n---\n", "stock phrase (en)")
+        self.assertLines("<!--\n```\n-->\nrobust\n", 4)
+        self.assertLines("<!--\n-->\n===\n    - robust\n", 4)
+
+    def test_table_delimiter_row_is_not_a_dash(self):
+        self.assertClean("| a | b |\n| -- | :--: |\n| 1 | 2 |\n")
+        self.assertClean("- a\n\n  a | b\n  -- | --\n")
+        self.assertClean("> | a |\n> | -- |\n")
+
+    def test_table_cells_are_still_checked(self):
+        for text in ("| h |\n|---|\n| -- |\n", "| h |\n| -- |\n| -- |\n", "| -- |\n", "a\n\n| -- |\n", "| a | b |\n| -- |\n"):
+            self.assertFinds(text, "dash")
+        self.assertLines("| robust |\n| -- |\n| robust |\n", 1, 3)
+
+    def test_prose_endings_in_lists_are_still_caught(self):
+        for text in ("- 확인했다\n", "a\n    - 확인했다\n", "- a\n    - 확인했다\n", "- a\n\n    - 확인했다\n"):
+            self.assertFinds(text, "prose ending in list (ko)")
+
+    def test_many_nested_markers_are_fast(self):
+        start = time.monotonic()
+        run("- " * 50000 + "x\n" + " " * 100000 + "y\n" + ">" * 100000 + "\n")
+        run(("- " * 49 + "x\n" + " " * 98 + "y\n") * 2000)
         self.assertLess(time.monotonic() - start, 10)

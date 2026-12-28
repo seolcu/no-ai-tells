@@ -32,7 +32,7 @@ Ask the agent to "remove AI tells", or run `/no-ai-tells` in Claude Code. You ca
 python3 skills/no-ai-tells/scripts/check.py draft.md poster.html
 ```
 
-The script finds only what a string match can catch, such as dashes and translationese. It reads text files (txt, Markdown, HTML), so export .pptx, .docx and .pdf files to text first. It skips code and link URLs in Markdown.
+The script finds only what a string match can catch, such as dashes and translationese. It reads text files (txt, Markdown, HTML), so export .pptx, .docx and .pdf files to text first. In Markdown it skips code (fenced, indented and inline), link URLs and table delimiter rows.
 
 Run its tests with `python3 -m unittest discover -s tests`.
 
