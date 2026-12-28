@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Checks text for AI-tell patterns a script can catch. Usage: check.py <file>... (txt, md, html or other text files)
 
-For HTML it checks only the visible text, without tags, <style> or <script>, and for Markdown it skips code and link URLs. It prints each matching line with the pattern name.
+For HTML it checks only the visible text, without tags, <style> or <script>, and for Markdown it skips code, link URLs and table delimiter rows. It prints each matching line with the pattern name.
 Not every match needs fixing: decide with "Keep in mind" in SKILL.md.
 """
 import html, re, sys
@@ -103,6 +103,124 @@ LINK_URL = re.compile(
     r"""(?<=\]\()(?:<[^<>\n]*>|(?:[^\s()]|\([^\s()]*\))+)(?=(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^()\n]*\)))?[ \t]*\))"""
     r"""|(^[ ]{0,3}\[(?!\^)[^\]\n]+\]:[ \t]*)(?:<[^<>\n]*>|[^\s</]*/\S*|#\S+|[A-Za-z0-9_.%-]+\.[A-Za-z]{2,5})(?=[ \t]*(?:["'(].*)?$)""", re.M)
 
+# Markdown blocks, as far as needed to tell code from prose. When in doubt, a line counts as prose.
+QUOTE = re.compile(r" {0,3}> ?")
+# A list item, or another block whose indented lines are text: a footnote, a definition, an MkDocs admonition or tab.
+ITEM = re.compile(r""" {0,3}(?:(?P<marker>[-*+]|(?P<num>\d{1,9})[.)])(?= |$)|(?P<note>\[\^[^\]\n]+\]:|(?::|!!!|\?\?\?\+?|===[!+]?(?= +"))(?= )))""")
+FENCE = re.compile(r" {0,3}(`{3,}(?=[^`]*$)|~{3,})")
+BREAK = re.compile(r" {0,3}([-*_])(?: *\1){2,} *$")
+HEADING = re.compile(r" {0,3}#{1,6}(?: |$)")
+# HTML blocks that may hold blank lines: nothing in them opens a fence or an indented block.
+RAW_HTML = re.compile(r" {0,3}<(?:(!--)|(?:pre|script|style|textarea)(?=[ >]|$))", re.I)
+RAW_END = re.compile(r"</(?:pre|script|style|textarea)>", re.I)
+MAX_DEPTH = 50  # of nested quotes and lists, so a line of thousands of markers stays fast
+
+def cells(row):
+    return re.split(r"(?<!\\)\|", row.strip().removeprefix("|").removesuffix("|"))
+
+def code_and_table_rules(lines):
+    """Numbers of the lines that are code inside a fenced or indented block, or the |---| line of a table."""
+    stack = []      # open containers, outermost first: None for a quote, the content indent for a list item
+    fence = None    # the backticks or tildes that opened the current fence
+    para = False    # a paragraph is open, so an indented line continues it
+    empty = False   # the innermost list item has no content yet
+    header = None   # number of cells in the previous line, if it can be a table header
+    table = False
+    html_end = None  # what closes the current HTML block
+    # Front matter is shown as data, so its indented lines are not code.
+    front = next((i for i in range(1, len(lines)) if lines[i] in ("---", "...")), -1) if lines[0] == "---" else -1
+    for no, raw in enumerate(lines):
+        line = raw.expandtabs(4)
+        pos = depth = 0
+        for width in stack:  # the containers this line continues
+            if width is None:
+                m = QUOTE.match(line, pos)
+                if not m:
+                    break
+                pos = m.end()
+            elif not line[pos:pos + width].strip(" "):
+                pos = min(pos + width, len(line))
+            elif line[pos:].strip(" "):
+                break
+            depth += 1
+        matched = depth == len(stack)
+        if fence and matched:
+            m = FENCE.match(line, pos)
+            if m and m[1].startswith(fence) and not line[m.end():].strip(" "):
+                fence = None
+            yield no
+            continue
+        if html_end and matched:
+            if html_end.search(line, pos):
+                html_end = None
+            continue
+        html_end = None
+        fence = None  # a fence ends with its quote or list item, closed or not
+        rest = line[pos:]
+        if matched and header and "|" in rest and all(re.fullmatch(r" *:?-+:? *", c) for c in cells(rest)) and len(cells(rest)) == header:
+            header, table, para = None, True, True
+            yield no
+            continue
+        opened = []
+        while depth + len(opened) < MAX_DEPTH and not BREAK.match(line, pos):
+            interrupts = para and matched and not opened
+            if m := QUOTE.match(line, pos):
+                opened.append(None)
+                pos = m.end()
+                continue
+            m = ITEM.match(line, pos)
+            if not m:
+                break
+            after = line[m.end():]
+            spaces = len(after) - len(after.lstrip(" "))
+            blank = spaces == len(after)
+            # Only a list with text, starting at 1 if numbered, can cut into a paragraph.
+            if interrupts and not m["note"] and (blank or m["num"] not in (None, "1")):
+                break
+            gap = 1 if m["note"] or blank or spaces > 4 else spaces
+            opened.append(4 if m["note"] else m.end() - pos + gap)
+            # Text after a footnote or admonition marker is never indented code.
+            pos = min(m.end() + (spaces if m["note"] else gap), len(line))
+        rest = line[pos:]
+        blank = not rest.strip(" ")
+        indented = rest.startswith("    ") and not blank
+        starts = bool(opened) or bool(FENCE.match(rest) or RAW_HTML.match(rest) or HEADING.match(rest) or BREAK.match(rest))
+        if not matched and para and not blank and not starts:
+            header, table = None, False  # a lazy line: the paragraph and its containers go on
+            continue
+        if not matched or opened:
+            del stack[depth:]
+            stack += opened
+            para = table = False
+            header = None
+        if opened:
+            empty = opened[-1] is not None and blank
+        elif blank:
+            if empty and matched and stack and stack[-1] is not None:
+                stack.pop()  # an item can start with only one blank line
+            empty = False
+        else:
+            empty = False
+        if blank:
+            para = table = False
+            header = None
+        elif indented and not para and no > front:
+            header = None
+            yield no
+        elif m := FENCE.match(rest):
+            fence, para, table, header = m[1], False, False, None
+        elif m := RAW_HTML.match(rest):
+            end = re.compile("-->") if m[1] else RAW_END
+            html_end = None if end.search(rest) else end
+            para, table, header = False, False, None  # not a paragraph
+        elif HEADING.match(rest) or BREAK.match(rest) or (para and re.match(r" {0,3}(?:=+|-+) *$", rest)):
+            para = table = False
+            header = None
+        else:
+            table = table and "|" in rest
+            header = len(cells(rest)) if "|" in rest and not table and not indented else None
+            para = True
+
 def visible(text, name):
     if name.lower().endswith((".html", ".htm")):
         # Keep the line breaks inside what is removed, so line numbers still match the file.
@@ -114,20 +232,9 @@ def visible(text, name):
     elif name.lower().endswith((".md", ".markdown")):
         # Fill code and link URLs with "x" so commands, arrows, flags and words in them don't match. Line breaks and backticks stay.
         fill = lambda m: re.sub(r"[^\s`]", "x", m.group(0))
-        lines, fence = text.split("\n"), None
-        quotes = lambda line: re.match(r"(?:[ \t]*>)*", line)[0].count(">")
-        for i, line in enumerate(lines):
-            # A fence opened in a quote ends with the quote, closed or not.
-            if fence and quotes(line) < depth:
-                fence = None
-            if fence:
-                m = re.match(r"[ \t>]*(`{3,}|~{3,})[ \t]*$", line)
-                lines[i] = fill(re.match(r".*", line))
-                # A ">" line in a fence outside the quote is code, not the closing fence.
-                if m and m[1].startswith(fence) and quotes(line) == depth:
-                    fence = None
-            elif m := re.match(r"[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(`{3,}(?=[^`]*$)|~{3,})", line):
-                fence, depth = m[1], quotes(line)
+        lines = text.split("\n")
+        for i in code_and_table_rules(lines):
+            lines[i] = fill(re.match(r".*", lines[i]))
         text = "\n".join(lines)
         text = re.sub(r"(?<!`)(`+)(?!`)[^\n]+?(?<!`)\1(?!`)", fill, text)
         # The reference-definition form keeps its [label]: only what follows is filled.
