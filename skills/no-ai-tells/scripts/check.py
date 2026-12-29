@@ -117,6 +117,9 @@ MAX_DEPTH = 50  # of nested quotes and lists, so a line of thousands of markers 
 # For code spans and comments that run over lines of a paragraph. These lines may not be paragraph text:
 UNSURE = re.compile(r" {0,3}(?:<|\[[^\]]*\]:.*`)")  # HTML, a reference definition
 DELIMITER = re.compile(r"[ |:]*-[ |:-]*$")  # of a table
+ESCAPE_OR_TICKS = re.compile(r"\\[!-/:-@\[-`{-~]|`+")
+# One line's code spans, not looking at backslashes.
+LINE_CODE = re.compile(r"(?<!`)(`+)(?!`)[^\n]+?(?<!`)\1(?!`)")
 # What can start a code span or a comment, or hold a backtick or "<!--" that starts neither.
 INLINE = re.compile(r"""\\[!-/:-@\[-`{-~]|`+|<!--|<(?=[A-Za-z/!?])|\]\(|(?:https?://|www\.)[^\s<]*""")
 BANG_END = re.compile("--!?>")
@@ -276,17 +279,21 @@ def code_and_table_rules(lines, paragraphs, comments):
             add_to_paragraph(no, rest)
     end_paragraph()
 
-def inline(text):
-    """Spans of the code and of the comments in a paragraph or a line, and whether a run of backticks has no partner.
-    None if it is not clear where the spans are."""
+def inline(text, escapes=False):
+    """Spans of the code and of the comments in a paragraph or a line, whether a run of backticks has no partner,
+    and the spans from "<!--" to "-->" of the comments that a "--!>" ends earlier: backticks there start no code.
+    None if it is not clear where the spans are. With escapes, an escaped backtick does not make it unclear."""
     runs = {}  # length of a run of backticks: where such runs start, last one first
     for m in reversed(list(re.finditer("`+", text))):
         runs.setdefault(len(m[0]), []).append(m.start())
     code, comments, pos, unpaired = [], [], 0, False
+    raw, raw_end = [], 0
     last = text.rfind("-->")  # so that many unclosed "<!--" are not each searched to the end
     arrow = -1  # the next "-->", kept so that many comments closed with "--!>" do not each search for it
     while m := INLINE.search(text, pos):
         token, start, pos = m[0], m.start(), m.end()
+        if start < raw_end and token != "<!--":  # a browser still reads a comment there
+            continue
         if token[0] == "`":
             later = runs.get(len(token), [])
             while later and later[-1] < pos:
@@ -305,10 +312,13 @@ def inline(text):
                 if arrow > pos and text[arrow - 1] == "-":  # GitHub may show one that ends in "--->"
                     return None
                 end = BANG_END.search(text, pos).end()  # a browser also ends it at "--!>"
+                if arrow >= end:
+                    raw.append((start, arrow))  # no backtick in any of it is code to GitHub
+                    raw_end = arrow + 3
             else:
                 continue
             # After a lone backtick it may be the end of a code span from an earlier line.
-            if unpaired and "`" in text[start:end]:
+            if unpaired and "`" in text[start:max(end, raw_end)]:
                 return None
             comments.append((start, end))
             pos = end
@@ -322,9 +332,45 @@ def inline(text):
             if stop and stop[0] != ")":
                 return None
             pos = stop.end() if stop else len(text)
-        elif "`" in token:  # GitHub takes a bare URL with the backticks in it
+        elif "`" in token and not (escapes and token[0] == "\\"):  # GitHub takes a bare URL with the backticks in it
             return None
-    return code, comments, unpaired
+    return code, comments, unpaired, raw
+
+def code_spans(line):
+    """Spans of the code in one line, where a backslash outside code escapes a backtick."""
+    runs = {}
+    for m in reversed(list(re.finditer("`+", line))):
+        runs.setdefault(len(m[0]), []).append(m.start())
+    spans, pos = [], 0
+    while m := ESCAPE_OR_TICKS.search(line, pos):
+        pos = m.end()
+        if m[0][0] == "`":
+            later = runs.get(len(m[0]), [])
+            while later and later[-1] < pos:
+                later.pop()
+            if later:
+                pos = later[-1] + len(m[0])
+                spans.append((m.start(), pos))
+    return spans
+
+def overlaps(a, b):
+    """The parts that are in both lists of sorted spans."""
+    both, i, j = [], 0, 0
+    while i < len(a) and j < len(b):
+        start, end = max(a[i][0], b[j][0]), min(a[i][1], b[j][1])
+        if start < end:
+            both.append((start, end))
+        if a[i][1] < b[j][1]:
+            i += 1
+        else:
+            j += 1
+    return both
+
+def unquote(text, spans):
+    """text with the backticks in the spans made into quotes, so they don't pair as code."""
+    for a, b in spans:
+        text = text[:a] + text[a:b].replace("`", "'") + text[b:]
+    return text
 
 def fill_spans(text, spans, pattern):
     """text with each span filled with "x", leaving line breaks and the quote marks and indent after them."""
@@ -360,8 +406,8 @@ def visible(text, name):
         for block in paragraphs:
             part = "\n".join(lines[i] for i in block)
             if ("`" in part or "<!--" in part) and (found := inline(part)):
-                code, hidden, unpaired = found
-                part = fill_spans(part, hidden, r"[^\s`]")
+                code, hidden, unpaired, raw = found
+                part = unquote(fill_spans(part, hidden, r"[^\s`]"), raw)
                 scanned.update(block)
                 # Next to an unpaired run, GitHub does not always pair the others.
                 if not unpaired and any("\n" in part[a:b] for a, b in code):
@@ -369,12 +415,18 @@ def visible(text, name):
                     done.update(block)
                 lines[block[0]:block[-1] + 1] = part.split("\n")
         for i, line in enumerate(lines):
-            if i in done:
-                continue
             # A comment within one line. In a table row, one can't run over cells, and with a backtick in it, it may be code.
-            if "<!--" in line and i not in scanned and (found := inline(line)):
-                line = fill_spans(line, [(a, b) for a, b in found[1] if not re.search("[|`]", line[a:b])], r"[^\s`]")
-            lines[i] = re.sub(r"(?<!`)(`+)(?!`)[^\n]+?(?<!`)\1(?!`)", fill, line)
+            if "<!--" in line and i not in scanned and (found := inline(line, escapes=True)):
+                _, hidden, _, raw = found
+                line = fill_spans(line, [(a, b) for a, b in hidden if not re.search("[|`]", line[a:b])], r"[^\s`]")
+                line = unquote(line, [(a, b) for a, b in raw if "|" not in line[a:b]])
+            if i not in done:
+                spans = [m.span() for m in LINE_CODE.finditer(line)]
+                # Here the paragraph is not known, so with an escaped backtick only what both readings call code is skipped.
+                if "\\`" in line:
+                    spans = overlaps(spans, code_spans(line))
+                line = fill_spans(line, spans, r"[^\s`]")
+            lines[i] = line
         text = "\n".join(lines)
         # The reference-definition form keeps its [label]: only what follows is filled.
         text = LINK_URL.sub(lambda m: (m[1] or "") + re.sub(r"\S", "x", m[0][len(m[1] or ""):]), text)
