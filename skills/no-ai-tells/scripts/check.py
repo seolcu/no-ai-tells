@@ -293,6 +293,7 @@ def inline(text, escapes=False):
     while m := INLINE.search(text, pos):
         token, start, pos = m[0], m.start(), m.end()
         if start < raw_end and token != "<!--":  # a browser still reads a comment there
+            pos = min(pos, raw_end)  # a URL may run past the "-->"
             continue
         if token[0] == "`":
             later = runs.get(len(token), [])
@@ -312,13 +313,13 @@ def inline(text, escapes=False):
                 if arrow > pos and text[arrow - 1] == "-":  # GitHub may show one that ends in "--->"
                     return None
                 end = BANG_END.search(text, pos).end()  # a browser also ends it at "--!>"
-                if arrow >= end:
+                if arrow >= end and start >= raw_end:  # one inside another such comment is covered already
                     raw.append((start, arrow))  # no backtick in any of it is code to GitHub
                     raw_end = arrow + 3
             else:
                 continue
             # After a lone backtick it may be the end of a code span from an earlier line.
-            if unpaired and "`" in text[start:max(end, raw_end)]:
+            if unpaired and "`" in text[start:end]:
                 return None
             comments.append((start, end))
             pos = end
@@ -368,9 +369,11 @@ def overlaps(a, b):
 
 def unquote(text, spans):
     """text with the backticks in the spans made into quotes, so they don't pair as code."""
+    parts, last = [], 0
     for a, b in spans:
-        text = text[:a] + text[a:b].replace("`", "'") + text[b:]
-    return text
+        parts += [text[last:a], text[a:b].replace("`", "'")]
+        last = b
+    return "".join(parts) + text[last:]
 
 def fill_spans(text, spans, pattern):
     """text with each span filled with "x", leaving line breaks and the quote marks and indent after them."""
@@ -403,28 +406,40 @@ def visible(text, name):
             lines[block[0]:block[-1] + 1] = fill_spans(part, spans, r"[^\s`]").split("\n")
         done = set()  # lines whose code spans are filled already
         scanned = set(range(front_matter_end(lines) + 1))  # lines not to search for a comment again
+        quoted = {}  # lines with the backticks in a "--!>" comment made into quotes
         for block in paragraphs:
             part = "\n".join(lines[i] for i in block)
             if ("`" in part or "<!--" in part) and (found := inline(part)):
                 code, hidden, unpaired, raw = found
-                part = unquote(fill_spans(part, hidden, r"[^\s`]"), raw)
+                part = fill_spans(part, hidden, r"[^\s`]")
                 scanned.update(block)
+                if raw:
+                    quoted.update(zip(block, unquote(part, raw).split("\n")))
                 # Next to an unpaired run, GitHub does not always pair the others.
                 if not unpaired and any("\n" in part[a:b] for a, b in code):
                     part = fill_spans(part, code, r"[^\s`]")
                     done.update(block)
                 lines[block[0]:block[-1] + 1] = part.split("\n")
+        ticked = False  # a backtick above, since the last blank line: a code span may still be open
         for i, line in enumerate(lines):
             # A comment within one line. In a table row, one can't run over cells, and with a backtick in it, it may be code.
+            # An escaped backtick in it is text, unless it closes a code span from above.
             if "<!--" in line and i not in scanned and (found := inline(line, escapes=True)):
                 _, hidden, _, raw = found
-                line = fill_spans(line, [(a, b) for a, b in hidden if not re.search("[|`]", line[a:b])], r"[^\s`]")
-                line = unquote(line, [(a, b) for a, b in raw if "|" not in line[a:b]])
+                keeps = r"\||`" if ticked else r"\||(?<!\\)`"
+                # The backslash of "\`" stays, so the backtick does not start to pair as code.
+                line = fill_spans(line, [(a, b) for a, b in hidden if not re.search(keeps, line[a:b])], r"(?!\\`)[^\s`]")
+                if raw:
+                    quoted[i] = unquote(line, raw)
+            ticked = bool(line.strip()) and (ticked or "`" in line)
             if i not in done:
                 spans = [m.span() for m in LINE_CODE.finditer(line)]
                 # Here the paragraph is not known, so with an escaped backtick only what both readings call code is skipped.
                 if "\\`" in line:
                     spans = overlaps(spans, code_spans(line))
+                # Likewise after a "--!>": the line as it is and without the backticks GitHub reads as HTML.
+                if i in quoted:
+                    spans = overlaps(spans, [m.span() for m in LINE_CODE.finditer(quoted[i])])
                 line = fill_spans(line, spans, r"[^\s`]")
             lines[i] = line
         text = "\n".join(lines)
