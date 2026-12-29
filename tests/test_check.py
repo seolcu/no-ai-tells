@@ -227,3 +227,66 @@ class Check(unittest.TestCase):
         run("- " * 50000 + "x\n" + " " * 100000 + "y\n" + ">" * 100000 + "\n")
         run(("- " * 49 + "x\n" + " " * 98 + "y\n") * 2000)
         self.assertLess(time.monotonic() - start, 10)
+
+    def test_table_code_runs_on_python_3_8(self):
+        self.assertNotRegex(CHECK.read_text(encoding="utf-8"), r"\.remove(prefix|suffix)\(")  # added in 3.9
+        self.assertFinds("| a | b |\n|---|---|\n| robust | c |\n", "stock phrase (en)")
+
+    def test_list_item_under_a_table_like_line_is_not_a_delimiter_row(self):
+        for text in ("a | b\n- | -- |\n", "a | b\n   -\t| -- |\n", "a | b\n    - | -- |\n"):
+            self.assertFinds(text, "dash")
+        for text in ("a | b\n-| -- |\n", "a | b\n|--|--|\n", "- a | b\n  --|--\n"):
+            self.assertClean(text)
+
+    def test_front_matter_closed_with_trailing_spaces(self):
+        for end in ("--- ", "---\t", "...  "):
+            self.assertFinds(f"---\nk:\n\n    a \u2192 b\n{end}\n", "arrow")
+
+    def test_inline_code_over_two_lines_is_skipped(self):
+        for text in ("`a\nrobust` x\n", "- ``a `\n  robust`` x\n", "> `a\n> robust` x\n", "> `a\nrobust` x\n"):
+            self.assertClean(text)
+        out = run("`a\nrobust` b \u2192 c `d\ne` f\n")[1]
+        self.assertIn("t.md:2: [arrow]", out)
+        self.assertIn("\n1 matches", out)
+
+    def test_backticks_that_are_not_code_hide_nothing(self):
+        for text in ("`a\nrobust\n", "`a\n\nrobust`\n", "``a\nrobust`\n", "\\`a\nrobust`\n", "`a\n# robust`\n",
+                     "`a\n- robust`\n", "`a\n> robust`\n", "`a\n<div>\nrobust`\n", "<div>\n`a\nrobust`\n</div>\n",
+                     "`a\n<br>\nrobust`\n", "</div>\n- `a\n  robust`\n", "a | `b\n--|--\nrobust` | c\n",
+                     '<a title="`">\nrobust `x`\n', "[a](`)\nrobust `x`\n", "http://a.b/`\nrobust `x`\n"):
+            self.assertFinds(text, "stock phrase (en)")
+
+    def test_html_comments_are_skipped(self):
+        for text in ("<!-- robust -->\n", "<!--\nrobust\n\n```\nrobust\n-->\n", "- <!--\n  robust\n  -->\n",
+                     "> <!--\n> robust\n> -->\n", "x <!-- robust --> y\n", "x <!-- a\nrobust --> y\n",
+                     "# x <!-- robust -->\n", "<!-- `a` robust -->\n", "x <!-- a -- robust --> y\n"):
+            self.assertClean(text)
+        out = run("<!--\nrobust\n--> a \u2192 b <!-- robust -->\n")[1]
+        self.assertIn("t.md:3: [arrow]", out)
+        self.assertIn("\n1 matches", out)
+
+    def test_text_that_is_not_in_a_comment_is_still_checked(self):
+        for text in ("<!--\nrobust\n", "> <!--\nrobust -->\n", "x <!-- a\n\nrobust --> y\n", "`<!--` robust -->\n",
+                     "`a\n<!-- b` --> robust\n", "`a\nb <!--` robust -->\n", "```\n<!--\n```\nrobust -->\n",
+                     "    <!--\n\nrobust -->\n", "\\<!-- robust -->\n", "x <!--> robust -->\n", "x <!-- robust --->\n",
+                     "| a <!-- | robust --> |\n|---|---|\n", '[a](b "<!--") robust -->\n',
+                     "---\na: <!-- robust -->\n---\n"):
+            self.assertFinds(text, "stock phrase (en)")
+
+    def test_comment_closed_with_bang_ends_there(self):
+        for text in ("x <!-- a --!> robust -->\n", "x <!-- a\n--!> robust -->\n", "# <!-- a --!> robust -->\n"):
+            self.assertFinds(text, "stock phrase (en)")
+        self.assertClean("x <!-- robust --!> y -->\n")
+
+    def test_unclosed_comment_openers_after_a_closed_one_stay_fast(self):
+        openers = "<!-- " * 30000
+        for text in ("<!-- a --> " + openers, "<!-- a --!> " + openers, "<!--\n--> " + openers):
+            start = time.time()
+            run(text + "\n")
+            self.assertLess(time.time() - start, 5, text[:20])
+
+    def test_many_backticks_and_comment_openers_stay_fast(self):
+        for text in ("a <!--\n", "<!-- a -- \n", "` `` ```\n", "a](\n", "<a x=\n", "http://a`\n"):
+            start = time.time()
+            run("x\n" + text * 20000)
+            self.assertLess(time.time() - start, 10, text)
