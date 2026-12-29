@@ -341,6 +341,42 @@ class Check(unittest.TestCase):
                 run((text + joint) * 20000 + "\n")
                 self.assertLess(time.time() - start, 10, text)
 
+    def test_destination_after_a_bracket_that_closes_no_link_is_checked(self):
+        for text in ("x](robust) y", "\\`](`robust)", "\\[a](robust)", "[a\\](robust)", "[a]](robust)", "[a\n\nb](robust)",
+                     "> [a\n>\n> b](robust)", "[a [b](c)](robust)", "[a `[b](c)` [d](e)](robust)", "`[`](robust)",
+                     "[a <http://b](robust)>", "x](a[b](/c)robust)", "| [a | b](robust) |\n|---|---|"):
+            self.assertFinds(text + "\n", "stock phrase (en)")
+
+    def test_urls_of_links_with_brackets_in_their_text_are_skipped(self):
+        for text in ("[a [b] c](robust)", "[a `]` b](robust)", "[`a`](robust)", "[![a](robust)](robust)", "![a [b](robust)](robust)",
+                     "[a \\] b](robust)", "[a \\[ b](robust)", "[a\nb](robust)", "> [a\n> b](robust)", "[a](<robust>)",
+                     '[a](robust "b")', "x] [a](robust)", "[ [a](robust)", "\\\\[a](robust)", "[[a]](robust)", "[a <!-- ] --> b](robust)",
+                     '[a <b c="]"> d](robust)', "[a](b) [c](robust)", "| [ | [a](robust) |\n|---|---|", "- [ ] [a](robust)",
+                     "[\\`]:`/robust"):
+            self.assertClean(text + "\n")
+
+    def test_backticks_in_two_table_cells_are_not_code(self):
+        for text in ("| ` | robust ` |\n|---|---|\n", "| a | b |\n|---|---|\n| ` | robust ` |\n", "a | b\n---|---\n` | robust `\n",
+                     "> | a | b |\n> |---|---|\n> | c | d |\n> | ` | robust ` |\n", "| a | b |\n|---|---|\n| \\`` | robust ` |\n"):
+            self.assertFinds(text, "stock phrase (en)")
+
+    def test_code_in_one_table_cell_is_skipped(self):
+        for row in ("| `robust` | `robust` |", "| `a \\| robust` | b |", "| ``a ` robust`` | b |"):
+            self.assertClean(f"{row}\n|---|---|\n{row}\n")
+        self.assertClean("a `b | robust` c\n")  # not a table
+
+    def test_code_after_a_bang_closed_comment_pairs_over_lines(self):
+        self.assertFinds("x <!-- a --!> `--> \\``\n`robust` \\`\n", "stock phrase (en)")
+        self.assertClean("x <!-- a --!> --> \\`\n`robust` b\n")
+
+    def test_many_brackets_and_pipes_stay_fast(self):
+        table = "| a | b |\n|---|---|\n"
+        for text in ("[" * 200000, "](" * 100000, "[" * 100000 + "](a)" * 100000, "[a](b" * 50000, "![" * 100000 + "](a)" * 50000,
+                     "[a\n" * 50000, "](a\n" * 50000, "|" * 200000, table + "|" * 200000, table + "| ` " * 50000, table + "| ` | b ` |\n" * 30000):
+            start = time.time()
+            run(text + "\n")
+            self.assertLess(time.time() - start, 10, text[:40])
+
 
 if __name__ == "__main__":
     unittest.main()

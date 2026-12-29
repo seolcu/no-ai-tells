@@ -4,7 +4,7 @@
 For HTML it checks only the visible text, without tags, <style> or <script>, and for Markdown it skips code, comments, link URLs and table delimiter rows. It prints each matching line with the pattern name.
 Not every match needs fixing: decide with "Keep in mind" in SKILL.md.
 """
-import html, re, sys
+import bisect, html, re, sys
 
 # Start of a sentence: after ". ", or at the start of a line, past indentation and list, quote or heading marks.
 START = r"(?:^[\s>#*+\-]*(?:\d+[.)]\s+)?|(?<=[.!?]\s))"
@@ -99,9 +99,9 @@ def acronyms(text, path):
               + ", ".join(f"{w} ({count[w]})" for w in sorted(left, key=lambda w: count[w])))
 
 # The URL of a Markdown link: [text](url), [label]: url. Readers don't see it, like an href in HTML. An <url> autolink is shown, so it is checked.
-LINK_URL = re.compile(
-    r"""(?<=\]\()(?:<[^<>\n]*>|(?:[^\s()]|\([^\s()]*\))+)(?=(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^()\n]*\)))?[ \t]*\))"""
-    r"""|(^[ ]{0,3}\[(?!\^)[^\]\n]+\]:[ \t]*)(?:<[^<>\n]*>|[^\s</]*/\S*|#\S+|[A-Za-z0-9_.%-]+\.[A-Za-z]{2,5})(?=[ \t]*(?:["'(].*)?$)""", re.M)
+LINK_URL = re.compile(r"""\]\((<[^<>\n]*>|(?:[^\s()]|\([^\s()]*\))+)(?=(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^()\n]*\)))?[ \t]*\))""")
+LABEL_URL = re.compile(
+    r"""(^[ ]{0,3}\[(?!\^)[^\]\n]+\]:[ \t]*)(?:<[^<>\n]*>|[^\s</]*/\S*|#\S+|[A-Za-z0-9_.%-]+\.[A-Za-z]{2,5})(?=[ \t]*(?:["'(].*)?$)""", re.M)
 
 # Markdown blocks, as far as needed to tell code from prose. When in doubt, a line counts as prose.
 QUOTE = re.compile(r" {0,3}> ?")
@@ -126,6 +126,9 @@ BANG_END = re.compile("--!?>")
 # A whole tag or <autolink> with no backtick or "<" in it.
 TAG = re.compile(r"""<(?:/?[A-Za-z][A-Za-z0-9-]*(?:\s+[^\s"'=<>`/]+(?:\s*=\s*(?:"[^"<`]*"|'[^'<`]*'|[^\s"'=<>`]+))?)*\s*/?|[A-Za-z][A-Za-z0-9+.-]+:[^\s<>`]*)>""")
 
+# What tells whether a "](" ends the text of a link.
+BRACKET = re.compile(r"""\\[!-/:-@\[-`{-~]|!?\[|\]|<|\||\n(?P<blank>[ \t>]*(?=\n))?""")
+
 def cells(row):
     return re.split(r"(?<!\\)\|", re.sub(r"^\||\|$", "", row.strip()))  # no str.removeprefix in Python 3.8
 
@@ -135,10 +138,10 @@ def front_matter_end(lines):
         return -1
     return next((i for i in range(1, len(lines)) if lines[i].rstrip(" \t") in ("---", "...")), -1)
 
-def code_and_table_rules(lines, paragraphs, comments):
+def code_and_table_rules(lines, paragraphs, comments, rows):
     """Numbers of the lines that are code inside a fenced or indented block, or the |---| line of a table.
 
-    Adds to paragraphs the line numbers of each run of plain paragraph text, and to comments those of each closed HTML comment block."""
+    Adds to paragraphs the line numbers of each run of plain paragraph text, to comments those of each closed HTML comment block, and to rows those of the other table lines."""
     stack = []      # open containers, outermost first: None for a quote, the content indent for a list item
     fence = None    # the backticks or tildes that opened the current fence
     para = False    # a paragraph is open, so an indented line continues it
@@ -199,6 +202,7 @@ def code_and_table_rules(lines, paragraphs, comments):
         # "- |--|" is a list item, and a line indented by 4 spaces continues the paragraph.
         if matched and header and "|" in rest and not re.match(r"    | {0,3}- ", rest) and all(re.fullmatch(r" *:?-+:? *", c) for c in cells(rest)) and len(cells(rest)) == header:
             header, table, para = None, True, True
+            rows.add(no - 1)
             block.clear()  # it holds the table header
             unsure = True
             yield no
@@ -274,6 +278,8 @@ def code_and_table_rules(lines, paragraphs, comments):
             header = None
         else:
             table = table and "|" in rest
+            if table:
+                rows.add(no)
             header = len(cells(rest)) if "|" in rest and not table and not indented else None
             para = True
             add_to_paragraph(no, rest)
@@ -354,6 +360,59 @@ def code_spans(line):
                 spans.append((m.start(), pos))
     return spans
 
+def cell_code_spans(row):
+    """Spans of the code in a table row, where no code runs over cells."""
+    spans, start = [], 0
+    for cell in re.split(r"(?<!\\)\|", row):
+        spans += [(start + a, start + b) for a, b in code_spans(cell)]
+        start += len(cell) + 1
+    return spans
+
+def by_line(text, spans):
+    """For each line of the text, the parts of the spans that are in it."""
+    starts = [0] + [m.end() for m in re.finditer("\n", text)]
+    parts = [[] for _ in starts]
+    for a, b in spans:
+        i = bisect.bisect_right(starts, a) - 1
+        while i < len(starts) and starts[i] < b:
+            end = starts[i + 1] - 1 if i + 1 < len(starts) else len(text)
+            parts[i].append((max(a - starts[i], 0), min(b, end) - starts[i]))
+            i += 1
+    return parts
+
+def link_urls(text, rows):
+    """Spans of the URLs in [text](url), where the "]" has a "[" to close in the same run of lines or table cell.
+
+    Code and comments in the text must be filled already, so no bracket in them counts."""
+    spans, pos, no = [], 0, 0
+    images = []  # for each open bracket, whether it is "!["
+    dead = 0     # how many of them are before a link: a link can't hold another, only an image can
+    while m := BRACKET.search(text, pos):
+        token, pos = m[0], m.end()
+        if token[0] == "\n":
+            if m["blank"] is not None or no in rows or no + 1 in rows:
+                images, dead = [], 0
+            no += 1
+        elif token == "|":
+            if no in rows and text[m.start() - 1:m.start()] != "\\":
+                images, dead = [], 0
+        elif token == "<":  # brackets in a tag or an <autolink> are not the link's
+            t = TAG.match(text, m.start())
+            if t and "\n" not in t[0]:
+                pos = t.end()
+        elif token[-1] == "[" and token[0] != "\\":
+            images.append(token[0] == "!")
+        elif token == "]" and images:
+            image = images.pop()
+            live = image or len(images) >= dead
+            dead = min(dead, len(images))
+            if live and (url := LINK_URL.match(text, m.start())):
+                spans.append(url.span(1))
+                pos = url.end()
+                if not image:
+                    dead = len(images)
+    return spans
+
 def overlaps(a, b):
     """The parts that are in both lists of sorted spans."""
     both, i, j = [], 0, 0
@@ -395,8 +454,8 @@ def visible(text, name):
         # Fill code and link URLs with "x" so commands, arrows, flags and words in them don't match. Line breaks and backticks stay.
         fill = lambda m: re.sub(r"[^\s`]", "x", m.group(0))
         lines = text.split("\n")
-        paragraphs, comments = [], []
-        for i in code_and_table_rules(lines, paragraphs, comments):
+        paragraphs, comments, rows = [], [], set()
+        for i in code_and_table_rules(lines, paragraphs, comments, rows):
             lines[i] = fill(re.match(r".*", lines[i]))
         for block in comments:
             part = "\n".join(lines[i] for i in block)
@@ -407,8 +466,11 @@ def visible(text, name):
         done = set()  # lines whose code spans are filled already
         scanned = set(range(front_matter_end(lines) + 1))  # lines not to search for a comment again
         quoted = {}  # lines with the backticks in a "--!>" comment made into quotes
+        escaped = {}  # lines of a paragraph with a "--!>" comment and an escaped backtick: the code and comments in them
         for block in paragraphs:
             part = "\n".join(lines[i] for i in block)
+            if "--!>" in part and "\\`" in part and (found := inline(part, escapes=True)) and found[3]:
+                escaped.update(zip(block, by_line(part, sorted(found[0] + found[1]))))
             if ("`" in part or "<!--" in part) and (found := inline(part)):
                 code, hidden, unpaired, raw = found
                 part = fill_spans(part, hidden, r"[^\s`]")
@@ -440,11 +502,16 @@ def visible(text, name):
                 # Likewise after a "--!>": the line as it is and without the backticks GitHub reads as HTML.
                 if i in quoted:
                     spans = overlaps(spans, [m.span() for m in LINE_CODE.finditer(quoted[i])])
+                if i in escaped:
+                    spans = overlaps(spans, escaped[i])
+                if i in rows:
+                    spans = overlaps(spans, cell_code_spans(line))
                 line = fill_spans(line, spans, r"[^\s`]")
             lines[i] = line
         text = "\n".join(lines)
         # The reference-definition form keeps its [label]: only what follows is filled.
-        text = LINK_URL.sub(lambda m: (m[1] or "") + re.sub(r"\S", "x", m[0][len(m[1] or ""):]), text)
+        text = LABEL_URL.sub(lambda m: m[1] + re.sub(r"\S", "x", m[0][len(m[1]):]), text)
+        text = fill_spans(text, link_urls(text, rows), r"\S")
     return text
 
 def read(path):
