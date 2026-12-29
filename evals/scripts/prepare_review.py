@@ -4,6 +4,8 @@
 Usage:
   python3 evals/scripts/prepare_review.py evals/runs/<run-id> [--seed 42]
 """
+from __future__ import annotations  # for set[str] and list[dict] on Python 3.8
+
 import argparse
 import html
 import json

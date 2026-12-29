@@ -290,3 +290,57 @@ class Check(unittest.TestCase):
             start = time.time()
             run("x\n" + text * 20000)
             self.assertLess(time.time() - start, 10, text)
+
+    def test_escaped_backticks_hide_nothing(self):
+        for text in (r"x \`robust\` y", r"# \`robust\`", r"x \`` robust `` y", r"x \\\`robust\` y",
+                     r"use the \`-g,--global\` flag, a robust one", "| \\`robust\\` |\n|---|\n", "`a\n\\`robust\\` b\n"):
+            self.assertFinds(text + "\n", "stock phrase (en)")
+
+    def test_code_next_to_escaped_backslashes_and_backticks_is_still_skipped(self):
+        # A backslash is text inside code, so "\`" closes it, and "\\" does not escape the backtick after it.
+        for text in (r"x \\`robust` y", r"`robust\` y", r"``robust \`` y", "`a\\`\n`robust` \\`\n"):
+            self.assertClean(text + "\n")
+
+    def test_comment_on_a_line_with_an_escaped_backtick_is_skipped(self):
+        self.assertClean("\\`<!-- robust -->\\`\n")
+
+    def test_backticks_after_a_bang_closed_comment_start_no_code(self):
+        # GitHub reads on to "-->", and a browser shows what follows "--!>".
+        for text in ("x <!-- a --!> `b -->\nrobust` c\n", "x <!-- a --!> `b --> robust` c\n",
+                     "x <!-- ` --!> `b --> robust` c\n", "x <!-- a --!> `b\nrobust` --> c\n"):
+            self.assertFinds(text, "stock phrase (en)")
+        self.assertClean("x <!-- a --!> <!-- robust --> y\n")
+        self.assertClean("x <!-- a --!> b --> `robust` c\n")
+
+    def test_url_in_a_bang_closed_comment_ends_at_the_arrow(self):
+        for url in ("http://x", "www.x.y/"):
+            self.assertFinds(f"x <!-- a --!> {url}-->`a b`\nrobust `c y\n", "stock phrase (en)")
+
+    def test_bang_closed_comment_does_not_shift_other_backticks_into_hiding_text(self):
+        for text in ("x<!----!>`--><!--`-->robust`\n",):
+            self.assertFinds(text, "stock phrase (en)")
+        self.assertClean("x <!-- a --!> <!-- b --!> --> `robust` c\n")
+
+    def test_comment_with_escaped_backticks_is_skipped(self):
+        self.assertClean("a <!-- \\`robust\\` --> b\n")
+        # The backtick can close a code span from the line above, and then what follows is shown.
+        self.assertFinds("x `a\ny <!-- \\` robust -->\n", "stock phrase (en)")
+        self.assertFinds("a <!-- \\` --> robust `\n", "stock phrase (en)")
+
+    def test_many_bang_closed_comments_stay_fast(self):
+        # The text before the first comment keeps the line from being an HTML block.
+        for text in ("x " + "a <!-- --!> --> " * 100000, "x\n" + "a <!-- --!> -->\n" * 30000):
+            start = time.time()
+            run(text + "\n")
+            self.assertLess(time.time() - start, 10, text[:20])
+
+    def test_many_escaped_backticks_stay_fast(self):
+        for text in ("\\`a` ", "\\``a ", "<!-- --!> ` --> "):
+            for joint in ("", "\n"):
+                start = time.time()
+                run((text + joint) * 20000 + "\n")
+                self.assertLess(time.time() - start, 10, text)
+
+
+if __name__ == "__main__":
+    unittest.main()
