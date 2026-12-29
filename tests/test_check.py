@@ -273,6 +273,18 @@ class Check(unittest.TestCase):
                      "---\na: <!-- robust -->\n---\n"):
             self.assertFinds(text, "stock phrase (en)")
 
+    def test_comment_closed_with_bang_ends_there(self):
+        for text in ("x <!-- a --!> robust -->\n", "x <!-- a\n--!> robust -->\n", "# <!-- a --!> robust -->\n"):
+            self.assertFinds(text, "stock phrase (en)")
+        self.assertClean("x <!-- robust --!> y -->\n")
+
+    def test_unclosed_comment_openers_after_a_closed_one_stay_fast(self):
+        openers = "<!-- " * 30000
+        for text in ("<!-- a --> " + openers, "<!-- a --!> " + openers, "<!--\n--> " + openers):
+            start = time.time()
+            run(text + "\n")
+            self.assertLess(time.time() - start, 5, text[:20])
+
     def test_many_backticks_and_comment_openers_stay_fast(self):
         for text in ("a <!--\n", "<!-- a -- \n", "` `` ```\n", "a](\n", "<a x=\n", "http://a`\n"):
             start = time.time()

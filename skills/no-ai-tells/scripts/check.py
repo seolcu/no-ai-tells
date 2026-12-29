@@ -119,6 +119,7 @@ UNSURE = re.compile(r" {0,3}(?:<|\[[^\]]*\]:.*`)")  # HTML, a reference definiti
 DELIMITER = re.compile(r"[ |:]*-[ |:-]*$")  # of a table
 # What can start a code span or a comment, or hold a backtick or "<!--" that starts neither.
 INLINE = re.compile(r"""\\[!-/:-@\[-`{-~]|`+|<!--|<(?=[A-Za-z/!?])|\]\(|(?:https?://|www\.)[^\s<]*""")
+BANG_END = re.compile("--!?>")
 # A whole tag or <autolink> with no backtick or "<" in it.
 TAG = re.compile(r"""<(?:/?[A-Za-z][A-Za-z0-9-]*(?:\s+[^\s"'=<>`/]+(?:\s*=\s*(?:"[^"<`]*"|'[^'<`]*'|[^\s"'=<>`]+))?)*\s*/?|[A-Za-z][A-Za-z0-9+.-]+:[^\s<>`]*)>""")
 
@@ -283,6 +284,7 @@ def inline(text):
         runs.setdefault(len(m[0]), []).append(m.start())
     code, comments, pos, unpaired = [], [], 0, False
     last = text.rfind("-->")  # so that many unclosed "<!--" are not each searched to the end
+    arrow = -1  # the next "-->", kept so that many comments closed with "--!>" do not each search for it
     while m := INLINE.search(text, pos):
         token, start, pos = m[0], m.start(), m.end()
         if token[0] == "`":
@@ -297,10 +299,12 @@ def inline(text):
         elif token == "<!--":
             if text.startswith((">", "->"), pos):  # "<!-->" is a whole comment
                 end = text.index(">", pos) + 1
-            elif pos <= last:
-                end = text.index("-->", pos) + 3
-                if end - 4 >= pos and text[end - 4] == "-":  # GitHub may show one that ends in "--->"
+            elif pos <= last:  # GitHub needs a "-->" to read a comment
+                if arrow < pos:
+                    arrow = text.index("-->", pos)
+                if arrow > pos and text[arrow - 1] == "-":  # GitHub may show one that ends in "--->"
                     return None
+                end = BANG_END.search(text, pos).end()  # a browser also ends it at "--!>"
             else:
                 continue
             # After a lone backtick it may be the end of a code span from an earlier line.
@@ -347,7 +351,8 @@ def visible(text, name):
             lines[i] = fill(re.match(r".*", lines[i]))
         for block in comments:
             part = "\n".join(lines[i] for i in block)
-            spans = [m.span() for m in re.finditer(r"(?s)<!--(?:-?>|.*?--!?>)", part)]
+            # The last alternative takes an unclosed "<!--" with all after it, so the rest is not searched again for each.
+            spans = [m.span() for m in re.finditer(r"(?s)<!--(?:-?>|.*?--!?>|.*(\Z))", part) if m[1] is None]
             # Backticks stay, so the ones outside the comment pair as they did.
             lines[block[0]:block[-1] + 1] = fill_spans(part, spans, r"[^\s`]").split("\n")
         done = set()  # lines whose code spans are filled already
