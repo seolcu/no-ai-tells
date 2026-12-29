@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Checks text for AI-tell patterns a script can catch. Usage: check.py <file>... (txt, md, html or other text files)
 
-For HTML it checks only the visible text, without tags, <style> or <script>, and for Markdown it skips code, link URLs and table delimiter rows. It prints each matching line with the pattern name.
+For HTML it checks only the visible text, without tags, <style> or <script>, and for Markdown it skips code, comments, link URLs and table delimiter rows. It prints each matching line with the pattern name.
 Not every match needs fixing: decide with "Keep in mind" in SKILL.md.
 """
 import html, re, sys
@@ -114,12 +114,27 @@ HEADING = re.compile(r" {0,3}#{1,6}(?: |$)")
 RAW_HTML = re.compile(r" {0,3}<(?:(!--)|(?:pre|script|style|textarea)(?=[ >]|$))", re.I)
 RAW_END = re.compile(r"</(?:pre|script|style|textarea)>", re.I)
 MAX_DEPTH = 50  # of nested quotes and lists, so a line of thousands of markers stays fast
+# For code spans and comments that run over lines of a paragraph. These lines may not be paragraph text:
+UNSURE = re.compile(r" {0,3}(?:<|\[[^\]]*\]:.*`)")  # HTML, a reference definition
+DELIMITER = re.compile(r"[ |:]*-[ |:-]*$")  # of a table
+# What can start a code span or a comment, or hold a backtick or "<!--" that starts neither.
+INLINE = re.compile(r"""\\[!-/:-@\[-`{-~]|`+|<!--|<(?=[A-Za-z/!?])|\]\(|(?:https?://|www\.)[^\s<]*""")
+# A whole tag or <autolink> with no backtick or "<" in it.
+TAG = re.compile(r"""<(?:/?[A-Za-z][A-Za-z0-9-]*(?:\s+[^\s"'=<>`/]+(?:\s*=\s*(?:"[^"<`]*"|'[^'<`]*'|[^\s"'=<>`]+))?)*\s*/?|[A-Za-z][A-Za-z0-9+.-]+:[^\s<>`]*)>""")
 
 def cells(row):
-    return re.split(r"(?<!\\)\|", row.strip().removeprefix("|").removesuffix("|"))
+    return re.split(r"(?<!\\)\|", re.sub(r"^\||\|$", "", row.strip()))  # no str.removeprefix in Python 3.8
 
-def code_and_table_rules(lines):
-    """Numbers of the lines that are code inside a fenced or indented block, or the |---| line of a table."""
+def front_matter_end(lines):
+    """Number of the line that closes the front matter, or -1."""
+    if lines[0] != "---":
+        return -1
+    return next((i for i in range(1, len(lines)) if lines[i].rstrip(" \t") in ("---", "...")), -1)
+
+def code_and_table_rules(lines, paragraphs, comments):
+    """Numbers of the lines that are code inside a fenced or indented block, or the |---| line of a table.
+
+    Adds to paragraphs the line numbers of each run of plain paragraph text, and to comments those of each closed HTML comment block."""
     stack = []      # open containers, outermost first: None for a quote, the content indent for a list item
     fence = None    # the backticks or tildes that opened the current fence
     para = False    # a paragraph is open, so an indented line continues it
@@ -127,8 +142,24 @@ def code_and_table_rules(lines):
     header = None   # number of cells in the previous line, if it can be a table header
     table = False
     html_end = None  # what closes the current HTML block
+    block = []       # lines of the current paragraph
+    comment = []     # lines of the current HTML comment block
+    unsure = False   # until a blank line: in what may be HTML or a table, so no paragraph is collected
+
+    def end_paragraph():
+        if len(block) > 1:
+            paragraphs.append(block[:])
+        block.clear()
+
+    def add_to_paragraph(no, text):
+        nonlocal unsure
+        if table or UNSURE.match(text) or DELIMITER.match(text):
+            block.clear()
+            unsure = True
+        elif not unsure and no > front:
+            block.append(no)
     # Front matter is shown as data, so its indented lines are not code.
-    front = next((i for i in range(1, len(lines)) if lines[i] in ("---", "...")), -1) if lines[0] == "---" else -1
+    front = front_matter_end(lines)
     for no, raw in enumerate(lines):
         line = raw.expandtabs(4)
         pos = depth = 0
@@ -151,14 +182,21 @@ def code_and_table_rules(lines):
             yield no
             continue
         if html_end and matched:
+            if comment:
+                comment.append(no)
             if html_end.search(line, pos):
-                html_end = None
+                if comment:
+                    comments.append(comment)
+                html_end, comment = None, []
             continue
-        html_end = None
+        html_end, comment = None, []  # a comment block that was never closed is left as text
         fence = None  # a fence ends with its quote or list item, closed or not
         rest = line[pos:]
-        if matched and header and "|" in rest and all(re.fullmatch(r" *:?-+:? *", c) for c in cells(rest)) and len(cells(rest)) == header:
+        # "- |--|" is a list item, and a line indented by 4 spaces continues the paragraph.
+        if matched and header and "|" in rest and not re.match(r"    | {0,3}- ", rest) and all(re.fullmatch(r" *:?-+:? *", c) for c in cells(rest)) and len(cells(rest)) == header:
             header, table, para = None, True, True
+            block.clear()  # it holds the table header
+            unsure = True
             yield no
             continue
         opened = []
@@ -187,8 +225,10 @@ def code_and_table_rules(lines):
         starts = bool(opened) or bool(FENCE.match(rest) or RAW_HTML.match(rest) or HEADING.match(rest) or BREAK.match(rest))
         if not matched and para and not blank and not starts:
             header, table = None, False  # a lazy line: the paragraph and its containers go on
+            add_to_paragraph(no, rest)
             continue
         if not matched or opened:
+            end_paragraph()
             del stack[depth:]
             stack += opened
             para = table = False
@@ -202,24 +242,93 @@ def code_and_table_rules(lines):
         else:
             empty = False
         if blank:
+            end_paragraph()
             para = table = False
+            unsure = unsure and bool(opened)  # "> " or "- " alone may be text in an HTML block
             header = None
         elif indented and not para and no > front:
             header = None
+            end_paragraph()
             yield no
         elif m := FENCE.match(rest):
+            end_paragraph()
             fence, para, table, header = m[1], False, False, None
         elif m := RAW_HTML.match(rest):
             end = re.compile("-->") if m[1] else RAW_END
             html_end = None if end.search(rest) else end
+            end_paragraph()
+            unsure = unsure or not m[1]
+            if m[1] and no > front:
+                if html_end:
+                    comment = [no]
+                else:
+                    comments.append([no])
             para, table, header = False, False, None  # not a paragraph
         elif HEADING.match(rest) or BREAK.match(rest) or (para and re.match(r" {0,3}(?:=+|-+) *$", rest)):
+            end_paragraph()
             para = table = False
             header = None
         else:
             table = table and "|" in rest
             header = len(cells(rest)) if "|" in rest and not table and not indented else None
             para = True
+            add_to_paragraph(no, rest)
+    end_paragraph()
+
+def inline(text):
+    """Spans of the code and of the comments in a paragraph or a line, and whether a run of backticks has no partner.
+    None if it is not clear where the spans are."""
+    runs = {}  # length of a run of backticks: where such runs start, last one first
+    for m in reversed(list(re.finditer("`+", text))):
+        runs.setdefault(len(m[0]), []).append(m.start())
+    code, comments, pos, unpaired = [], [], 0, False
+    last = text.rfind("-->")  # so that many unclosed "<!--" are not each searched to the end
+    while m := INLINE.search(text, pos):
+        token, start, pos = m[0], m.start(), m.end()
+        if token[0] == "`":
+            later = runs.get(len(token), [])
+            while later and later[-1] < pos:
+                later.pop()
+            if later:
+                code.append((start, later[-1] + len(token)))
+                pos = later[-1] + len(token)
+            else:
+                unpaired = True
+        elif token == "<!--":
+            if text.startswith((">", "->"), pos):  # "<!-->" is a whole comment
+                end = text.index(">", pos) + 1
+            elif pos <= last:
+                end = text.index("-->", pos) + 3
+                if end - 4 >= pos and text[end - 4] == "-":  # GitHub may show one that ends in "--->"
+                    return None
+            else:
+                continue
+            # After a lone backtick it may be the end of a code span from an earlier line.
+            if unpaired and "`" in text[start:end]:
+                return None
+            comments.append((start, end))
+            pos = end
+        elif token == "<":
+            t = TAG.match(text, start)
+            if not t:
+                return None
+            pos = t.end()
+        elif token == "](":  # a link destination or title
+            stop = re.compile(r"[)`<]").search(text, pos)
+            if stop and stop[0] != ")":
+                return None
+            pos = stop.end() if stop else len(text)
+        elif "`" in token:  # GitHub takes a bare URL with the backticks in it
+            return None
+    return code, comments, unpaired
+
+def fill_spans(text, spans, pattern):
+    """text with each span filled with "x", leaving line breaks and the quote marks and indent after them."""
+    parts, last = [], 0
+    for a, b in spans:
+        parts += [text[last:a], re.sub(r"(\n[ \t>]*)|" + pattern, lambda m: m[1] or "x", text[a:b])]
+        last = b
+    return "".join(parts) + text[last:]
 
 def visible(text, name):
     if name.lower().endswith((".html", ".htm")):
@@ -233,10 +342,35 @@ def visible(text, name):
         # Fill code and link URLs with "x" so commands, arrows, flags and words in them don't match. Line breaks and backticks stay.
         fill = lambda m: re.sub(r"[^\s`]", "x", m.group(0))
         lines = text.split("\n")
-        for i in code_and_table_rules(lines):
+        paragraphs, comments = [], []
+        for i in code_and_table_rules(lines, paragraphs, comments):
             lines[i] = fill(re.match(r".*", lines[i]))
+        for block in comments:
+            part = "\n".join(lines[i] for i in block)
+            spans = [m.span() for m in re.finditer(r"(?s)<!--(?:-?>|.*?--!?>)", part)]
+            # Backticks stay, so the ones outside the comment pair as they did.
+            lines[block[0]:block[-1] + 1] = fill_spans(part, spans, r"[^\s`]").split("\n")
+        done = set()  # lines whose code spans are filled already
+        scanned = set(range(front_matter_end(lines) + 1))  # lines not to search for a comment again
+        for block in paragraphs:
+            part = "\n".join(lines[i] for i in block)
+            if ("`" in part or "<!--" in part) and (found := inline(part)):
+                code, hidden, unpaired = found
+                part = fill_spans(part, hidden, r"[^\s`]")
+                scanned.update(block)
+                # Next to an unpaired run, GitHub does not always pair the others.
+                if not unpaired and any("\n" in part[a:b] for a, b in code):
+                    part = fill_spans(part, code, r"[^\s`]")
+                    done.update(block)
+                lines[block[0]:block[-1] + 1] = part.split("\n")
+        for i, line in enumerate(lines):
+            if i in done:
+                continue
+            # A comment within one line. In a table row, one can't run over cells, and with a backtick in it, it may be code.
+            if "<!--" in line and i not in scanned and (found := inline(line)):
+                line = fill_spans(line, [(a, b) for a, b in found[1] if not re.search("[|`]", line[a:b])], r"[^\s`]")
+            lines[i] = re.sub(r"(?<!`)(`+)(?!`)[^\n]+?(?<!`)\1(?!`)", fill, line)
         text = "\n".join(lines)
-        text = re.sub(r"(?<!`)(`+)(?!`)[^\n]+?(?<!`)\1(?!`)", fill, text)
         # The reference-definition form keeps its [label]: only what follows is filled.
         text = LINK_URL.sub(lambda m: (m[1] or "") + re.sub(r"\S", "x", m[0][len(m[1] or ""):]), text)
     return text
