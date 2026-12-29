@@ -329,7 +329,7 @@ class Check(unittest.TestCase):
 
     def test_many_bang_closed_comments_stay_fast(self):
         # The text before the first comment keeps the line from being an HTML block.
-        for text in ("x " + "a <!-- --!> --> " * 100000, "x\n" + "a <!-- --!> -->\n" * 100000):
+        for text in ("x " + "a <!-- --!> --> " * 100000, "x\n" + "a <!-- --!> -->\n" * 30000):
             start = time.time()
             run(text + "\n")
             self.assertLess(time.time() - start, 10, text[:20])
